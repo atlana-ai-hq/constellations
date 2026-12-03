@@ -11,9 +11,13 @@ Entries are untrusted. `moons add` shows the source and commit and asks before i
 
 ## How entries are checked
 
-Every pull request runs `scripts/check.py` (see `.github/workflows/check.yml`):
+Every pull request runs `atlana constellations check` (`.github/workflows/check.yml`, atlana pinned and checked against its release checksums):
 
-- `constellations.json` has the right format: known fields only, unique names, `github:` sources.
-- Each entry's source is downloaded at its ref. A pack must pass `atlana validate`. A moon needs a `moon.yaml` with `apiVersion: moons/v1` and the entry's name.
+- `constellations.json` has the right format: known fields only, unique names, `github:` or in-repo `./` sources.
+- Each entry is validated: packs with the pack checks (`atlana validate`), moons with the moon checks (the moons/v1 schema, provider rules, and the skills, scripts and pack MCP servers it names).
 
-`main` only changes through pull requests that pass this check. Run it yourself with `python3 scripts/check.py` (atlana on your PATH).
+Moons and packs can live in this repo (`moons/<name>/`, `packs/<name>/`, with `"source": "./moons/<name>"`) or anywhere on GitHub. `moons publish <moon> --into <checkout>` adds a moon for you.
+
+`main` only changes through pull requests that pass this check. Run it yourself with `atlana constellations check`.
+
+To start a catalogue for your team, use [constellations-template](https://github.com/atlana-ai-hq/constellations-template).

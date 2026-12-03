@@ -12,12 +12,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      ATLANA_VERSION: 0.1.10
+      ATLANA_VERSION: 0.1.11
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - name: Install atlana
         run: |
           set -euo pipefail
@@ -28,4 +25,4 @@ jobs:
           mkdir -p "$HOME/bin" && tar -xzf "$f" -C "$HOME/bin" atlana
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Check constellations.json and every entry
-        run: python3 scripts/check.py constellations.json
+        run: atlana constellations check constellations.json
