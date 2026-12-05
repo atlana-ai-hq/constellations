@@ -1,4 +1,16 @@
 {
   "v": 1,
-  "entries": []
+  "entries": [
+    {
+      "name": "hello",
+      "kind": "moon",
+      "source": "./moons/hello",
+      "description": "A first moon to try. It greets you and explains what a moon can do.",
+      "tags": [
+        "example",
+        "starter"
+      ],
+      "author": "atlana-ai-hq"
+    }
+  ]
 }
