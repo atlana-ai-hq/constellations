@@ -1,0 +1,12 @@
+apiVersion: moons/v1
+name: hello
+provider: claude
+context:
+  max_tokens: 60000
+goals:
+  purpose: A first moon to try. It greets you and explains what a moon can do.
+  tasks:
+    - Say hello and describe this project in two sentences
+    - Explain how moons, skills and scripts fit together
+budget:
+  max_tokens_per_session: 100000
