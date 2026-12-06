@@ -12,7 +12,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      ATLANA_VERSION: 0.1.11
+      ATLANA_VERSION: 0.1.13
     steps:
       - uses: actions/checkout@v4
       - name: Install atlana
