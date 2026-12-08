@@ -18,7 +18,7 @@ Entries are untrusted. `moons add` shows the source and commit and asks before i
 
 ## How entries are checked
 
-Every pull request runs `station constellations check` (`.github/workflows/check.yml`, station pinned and checked against its release checksums):
+Every pull request runs `station constellations check` (`.github/workflows/check.yml`, station installed from the atlana-station main branch):
 
 - `constellations.json` has the right format: known fields only, unique names, `github:` or in-repo `./` sources.
 - Each entry is validated: packs with the pack checks (`station validate`), moons with the moon checks (the moons/v1 schema, provider rules, and the skills, scripts and pack MCP servers it names).
