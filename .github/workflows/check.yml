@@ -17,6 +17,6 @@ jobs:
         with:
           go-version: "1.24.x"
       - name: Install station
-        run: go install github.com/atlana-ai-hq/atlana-station/cmd/station@latest
+        run: go install github.com/atlana-ai-hq/atlana-station/cmd/station@main
       - name: Check constellations.json and every entry
         run: station constellations check constellations.json
