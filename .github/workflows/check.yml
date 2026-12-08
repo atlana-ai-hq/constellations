@@ -11,18 +11,12 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      ATLANA_VERSION: 0.1.13
     steps:
       - uses: actions/checkout@v4
-      - name: Install atlana
-        run: |
-          set -euo pipefail
-          base=https://github.com/atlana-ai-hq/atlana/releases/download/v${ATLANA_VERSION}
-          f=atlana_${ATLANA_VERSION}_linux_amd64.tar.gz
-          curl -fsSLO "$base/$f"
-          curl -fsSL "$base/checksums.txt" | grep " $f\$" | sha256sum -c -
-          mkdir -p "$HOME/bin" && tar -xzf "$f" -C "$HOME/bin" atlana
-          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+      - name: Install station
+        run: go install github.com/atlana-ai-hq/atlana-station/cmd/station@latest
       - name: Check constellations.json and every entry
-        run: atlana constellations check constellations.json
+        run: station constellations check constellations.json
