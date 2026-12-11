@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de mudanças</title>
+<style>
+:root {
+  --bg: #ffffff; --bg-subtle: #f6f8fa; --bg-inset: #f6f8fa; --border: #d0d7de; --border-muted: #d8dee4;
+  --fg: #1f2328; --fg-muted: #59636e; --accent: #0969da; --accent-subtle: #ddf4ff;
+  --success: #1a7f37; --success-subtle: #dafbe1; --danger: #d1242f; --danger-subtle: #ffebe9;
+  --attention: #9a6700; --attention-subtle: #fff8c5; --done: #8250df; --done-subtle: #fbefff;
+  --add-bg: #dafbe1; --add-num: #ccffd8; --del-bg: #ffebe9; --del-num: #ffd7d5;
+  --hunk-bg: #ddf4ff; --hunk-num: #b6e3ff; --hl: #fff8c5; --shadow: 0 1px 0 rgba(31,35,40,.04);
+  --overlay: 0 8px 24px rgba(140,149,159,.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --bg-subtle: #151b23; --bg-inset: #010409; --border: #3d444d; --border-muted: #2f353d;
+    --fg: #f0f6fc; --fg-muted: #9198a1; --accent: #4493f8; --accent-subtle: rgba(56,139,253,.15);
+    --success: #3fb950; --success-subtle: rgba(46,160,67,.15); --danger: #f85149; --danger-subtle: rgba(248,81,73,.1);
+    --attention: #d29922; --attention-subtle: rgba(187,128,9,.15); --done: #ab7df8; --done-subtle: rgba(171,125,248,.15);
+    --add-bg: rgba(46,160,67,.15); --add-num: rgba(63,185,80,.3); --del-bg: rgba(248,81,73,.1); --del-num: rgba(248,81,73,.3);
+    --hunk-bg: rgba(56,139,253,.1); --hunk-num: rgba(56,139,253,.25); --hl: rgba(187,128,9,.25); --shadow: none;
+    --overlay: 0 8px 24px rgba(1,4,9,.8);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --bg-subtle: #151b23; --bg-inset: #010409; --border: #3d444d; --border-muted: #2f353d;
+  --fg: #f0f6fc; --fg-muted: #9198a1; --accent: #4493f8; --accent-subtle: rgba(56,139,253,.15);
+  --success: #3fb950; --success-subtle: rgba(46,160,67,.15); --danger: #f85149; --danger-subtle: rgba(248,81,73,.1);
+  --attention: #d29922; --attention-subtle: rgba(187,128,9,.15); --done: #ab7df8; --done-subtle: rgba(171,125,248,.15);
+  --add-bg: rgba(46,160,67,.15); --add-num: rgba(63,185,80,.3); --del-bg: rgba(248,81,73,.1); --del-num: rgba(248,81,73,.3);
+  --hunk-bg: rgba(56,139,253,.1); --hunk-num: rgba(56,139,253,.25); --hl: rgba(187,128,9,.25); --shadow: none;
+  --overlay: 0 8px 24px rgba(1,4,9,.8);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+code, pre, .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+
+/* ---------- header ---------- */
+.pr-header { border-bottom: 1px solid var(--border); background: var(--bg); }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+.crumbs { padding-top: 20px; color: var(--fg-muted); font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.crumbs b { color: var(--fg); }
+.title-row { display: flex; align-items: flex-start; gap: 12px; margin: 8px 0 8px; }
+h1 { font-size: 26px; line-height: 1.25; font-weight: 400; margin: 0; flex: 1; word-break: break-word; }
+h1 .num { color: var(--fg-muted); font-weight: 300; }
+.status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--fg-muted); padding-bottom: 16px; }
+.state { display: inline-flex; align-items: center; gap: 6px; background: var(--success); color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 500; font-size: 13px; }
+.status-row code, .branch { background: var(--accent-subtle); color: var(--accent); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+.tabs { display: flex; gap: 4px; align-items: flex-end; margin-bottom: -1px; overflow-x: auto; }
+.tab { border: 1px solid transparent; border-bottom: 0; background: none; padding: 8px 14px; border-radius: 6px 6px 0 0; cursor: pointer; color: var(--fg-muted); display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
+.tab.active { border-color: var(--border); background: var(--bg); color: var(--fg); font-weight: 600; border-bottom: 1px solid var(--bg); position: relative; }
+.tab.active::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; background: #fd8c73; border-radius: 6px 6px 0 0; }
+.counter { background: var(--bg-subtle); border: 1px solid var(--border-muted); border-radius: 999px; padding: 0 7px; font-size: 12px; color: var(--fg); font-weight: 500; }
+.tabs .spacer { flex: 1; }
+.tabs .diffstat-wrap { padding: 8px 0; font-size: 13px; white-space: nowrap; }
+.icon-btn { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+.icon-btn:hover { background: var(--border-muted); }
+
+/* ---------- layout ---------- */
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; padding-top: 16px; padding-bottom: 48px; }
+.sidebar { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); display: flex; flex-direction: column; gap: 10px; }
+.progress-box { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+.progress-box .lbl { font-size: 12px; color: var(--fg-muted); display: flex; justify-content: space-between; }
+.bar { height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; margin-top: 6px; border: 1px solid var(--border-muted); }
+.bar > span { display: block; height: 100%; background: var(--success); transition: width .25s ease; }
+.filter { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; color: var(--fg); font-size: 13px; }
+.tree { overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 4px; }
+.tree-dir { font-size: 12px; color: var(--fg-muted); padding: 6px 8px 2px; word-break: break-all; }
+.tree-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 5px 8px; cursor: pointer; font-size: 13px; }
+.tree-item:hover { background: var(--bg-subtle); }
+.tree-item.active { background: var(--accent-subtle); }
+.tree-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-item.viewed .name { color: var(--fg-muted); }
+.tree-item .ok { color: var(--success); font-size: 12px; visibility: hidden; }
+.tree-item.viewed .ok { visibility: visible; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dot.low { background: var(--success); } .dot.medium { background: var(--attention); } .dot.high { background: var(--danger); }
+
+/* ---------- carousel ---------- */
+.carousel-bar { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; background: var(--bg-subtle); margin-bottom: 16px; }
+.carousel-bar.bottom { margin: 16px 0 0; }
+.nav-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; font-weight: 500; white-space: nowrap; }
+.nav-btn:hover:not(:disabled) { background: var(--border-muted); }
+.nav-btn:disabled { opacity: .45; cursor: default; }
+.pos { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos b { color: var(--fg); }
+.jump { display: none; flex: 1; min-width: 0; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 5px; }
+.dots { display: flex; gap: 4px; justify-content: center; flex: 1; flex-wrap: wrap; }
+.dots button { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); padding: 0; cursor: pointer; }
+.dots button.viewed { background: var(--success); border-color: var(--success); }
+.dots button.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+.slide { animation: slide-in .22s ease; }
+.slide.back { animation-name: slide-in-back; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-back { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide { animation: none; } .bar > span { transition: none; } }
+
+/* ---------- timeline comments ---------- */
+.timeline { position: relative; }
+.comment { display: flex; gap: 12px; margin-bottom: 16px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; background: linear-gradient(135deg, #d97757, #b85a3c); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; border: 1px solid var(--border); }
+.avatar.sm { width: 24px; height: 24px; font-size: 11px; }
+.box { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); box-shadow: var(--shadow); }
+.box-head { background: var(--bg-subtle); border-bottom: 1px solid var(--border); padding: 8px 16px; border-radius: 6px 6px 0 0; color: var(--fg-muted); font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.box-head b { color: var(--fg); }
+.box-head .label { margin-left: auto; border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; font-size: 12px; }
+.box-body { padding: 16px; }
+.qa-groups { display: grid; gap: 16px; }
+.qa-group { border: 1px solid var(--border-muted); border-radius: 6px; overflow: hidden; }
+.qa-group > h3 { margin: 0; padding: 8px 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; display: flex; align-items: center; gap: 8px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-muted); }
+.qa-group.why > h3 { color: var(--done); } .qa-group.what > h3 { color: var(--accent); } .qa-group.where > h3 { color: var(--attention); }
+.qa { padding: 10px 12px; border-top: 1px solid var(--border-muted); }
+.qa:first-of-type { border-top: 0; }
+.qa h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.qa.warn { background: var(--danger-subtle); }
+.qa.look { background: var(--attention-subtle); }
+.qa.empty .md { color: var(--fg-muted); font-style: italic; }
+.md p { margin: 0 0 8px; } .md p:last-child { margin-bottom: 0; }
+.md ul, .md ol { margin: 0 0 8px; padding-left: 22px; } .md li { margin: 2px 0; }
+.md code { font-size: 12px; background: var(--bg-subtle); border: 1px solid var(--border-muted); padding: 1px 5px; border-radius: 6px; }
+.md pre { background: var(--bg-inset); border: 1px solid var(--border-muted); border-radius: 6px; padding: 10px 12px; overflow: auto; font-size: 12px; }
+.md pre code { border: 0; background: none; padding: 0; }
+.md h5 { margin: 8px 0 4px; font-size: 13px; }
+.md a.ref code { color: var(--accent); }
+@media (min-width: 1200px) { .file-review .qa-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+
+/* ---------- overview tables ---------- */
+.files-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.files-table th { text-align: left; font-weight: 600; color: var(--fg-muted); padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); }
+.files-table td { padding: 8px 12px; border-top: 1px solid var(--border-muted); vertical-align: middle; }
+.files-table tr.click { cursor: pointer; }
+.files-table tr.click:hover td { background: var(--bg-subtle); }
+.files-table .path { word-break: break-all; }
+.num-cell { white-space: nowrap; text-align: right; }
+.risk-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.risk-card { border: 1px solid var(--border-muted); border-radius: 6px; padding: 10px 12px; }
+.risk-card .n { font-size: 22px; font-weight: 600; }
+.risk-card.high .n { color: var(--danger); } .risk-card.medium .n { color: var(--attention); } .risk-card.low .n { color: var(--success); }
+.risk-card .t { color: var(--fg-muted); font-size: 12px; }
+
+/* ---------- badges ---------- */
+.badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 500; border: 1px solid transparent; white-space: nowrap; line-height: 20px; }
+.risk-low { color: var(--success); border-color: var(--success); }
+.risk-medium { color: var(--attention); border-color: var(--attention); }
+.risk-high { color: var(--danger); border-color: var(--danger); background: var(--danger-subtle); }
+.author-self { color: var(--fg-muted); border-color: var(--border); background: var(--bg-subtle); }
+.author-independent { color: var(--done); border-color: var(--done); background: var(--done-subtle); }
+.so-notice { border: 1px solid var(--attention); background: var(--attention-subtle); border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; }
+.so-notice.info { border-color: var(--done); background: var(--done-subtle); }
+.so-notice h3 { margin: 0 0 4px; font-size: 14px; }
+.so-notice p { margin: 0 0 8px; }
+.so-notice .cmd { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.so-notice pre { flex: 1; min-width: 240px; margin: 0; padding: 8px 10px; background: var(--bg-inset); border: 1px solid var(--border-muted); border-radius: 6px; overflow: auto; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+.st { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #fff; flex: none; }
+.st-A { background: var(--success); } .st-M { background: var(--attention); } .st-D { background: var(--danger); }
+.st-R, .st-C { background: var(--done); } .st-T { background: var(--fg-muted); }
+.add { color: var(--success); } .del { color: var(--danger); }
+.blocks { display: inline-flex; gap: 1px; vertical-align: middle; margin-left: 4px; }
+.blocks i { width: 8px; height: 8px; display: inline-block; background: var(--border-muted); border-radius: 1px; }
+.blocks i.a { background: var(--success); } .blocks i.d { background: var(--danger); }
+
+/* ---------- file view ---------- */
+.file { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 16px; background: var(--bg); }
+.file-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); border-radius: 6px 6px 0 0; flex-wrap: wrap; }
+.file-head .fpath { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; flex: 1; min-width: 200px; }
+.file-head .fpath .dir { color: var(--fg-muted); }
+.file-head .fpath b { font-weight: 600; }
+.chev { background: none; border: 0; cursor: pointer; padding: 2px 4px; color: var(--fg-muted); transition: transform .15s; }
+.chev.closed { transform: rotate(-90deg); }
+.viewed-toggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; background: var(--bg); cursor: pointer; font-size: 12px; user-select: none; }
+.viewed-toggle.on { background: var(--accent-subtle); border-color: var(--accent); color: var(--accent); }
+.viewed-toggle input { margin: 0; accent-color: var(--accent); }
+.file-review { padding: 16px; border-bottom: 1px solid var(--border); }
+.diff-wrap { overflow-x: auto; }
+table.diff { width: 100%; border-collapse: collapse; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; line-height: 20px; tab-size: 4; }
+table.diff td { padding: 0 10px; vertical-align: top; }
+table.diff td.ln { width: 1%; min-width: 50px; text-align: right; color: var(--fg-muted); user-select: none; white-space: nowrap; cursor: pointer; }
+table.diff td.ln:hover { color: var(--fg); }
+table.diff td.code { white-space: pre-wrap; overflow-wrap: anywhere; width: 98%; }
+table.diff.nowrap td.code { white-space: pre; overflow-wrap: normal; }
+table.diff .sign { user-select: none; display: inline-block; width: 1.2em; margin-left: -2px; color: var(--fg-muted); }
+tr.add td.code { background: var(--add-bg); } tr.add td.ln { background: var(--add-num); }
+tr.del td.code { background: var(--del-bg); } tr.del td.ln { background: var(--del-num); }
+tr.hunk td { background: var(--hunk-bg); color: var(--fg-muted); padding-top: 4px; padding-bottom: 4px; }
+tr.hunk td.ln { background: var(--hunk-num); }
+tr.meta-line td { color: var(--fg-muted); font-style: italic; }
+tr.target td { background: var(--hl) !important; }
+tr.has-comment td.ln { box-shadow: inset 3px 0 0 var(--done); }
+tr.comment-row > td { padding: 8px 12px; background: var(--bg); border-top: 1px solid var(--border-muted); border-bottom: 1px solid var(--border-muted); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; white-space: normal; }
+.inline-comment { display: flex; gap: 10px; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; max-width: 920px; background: var(--bg); }
+.inline-comment .who { font-size: 12px; color: var(--fg-muted); margin-bottom: 4px; }
+.inline-comment .who b { color: var(--fg); }
+.notice { padding: 16px; color: var(--fg-muted); text-align: center; }
+.notice button { margin-top: 8px; }
+.loose-comments { margin-top: 12px; }
+.loose-comments h5 { margin: 0 0 8px; font-size: 13px; color: var(--fg-muted); }
+.loose-comments .inline-comment { margin-bottom: 8px; }
+.toolbar { display: flex; gap: 6px; justify-content: flex-end; margin: -6px 0 10px; }
+.kbd-hint { color: var(--fg-muted); font-size: 12px; text-align: right; margin-top: 8px; }
+kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 11px; background: var(--bg-subtle); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .wrap { padding: 0 16px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+  .carousel-bar .pos { display: none; }
+  .jump { display: block; }
+  h1 { font-size: 22px; }
+  .risk-cards { grid-template-columns: 1fr; }
+  .tabs .diffstat-wrap { display: none; }
+  .comment { gap: 8px; }
+  .comment > .avatar { display: none; }
+  .files-table .hide-sm { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="pr-header">
+  <div class="wrap">
+    <div class="crumbs" id="crumbs"></div>
+    <div class="title-row"><h1 id="title"></h1><button class="icon-btn" id="theme-btn" type="button"></button></div>
+    <div class="status-row" id="status-row"></div>
+    <nav class="tabs" id="tabs" aria-label="Seções"></nav>
+  </div>
+</header>
+<div class="wrap layout">
+  <aside class="sidebar" id="sidebar" aria-label="Arquivos"></aside>
+  <main id="main"></main>
+</div>
+<script id="review-data" type="application/json">__REVIEW_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var RAW = document.getElementById("review-data").textContent.trim();
+  if (RAW === "__REVIEW_" + "DATA__") {
+    document.getElementById("main").innerHTML = "<div class=\"notice\" style=\"text-align:left\"><h2>Este arquivo é só o template.</h2>" +
+      "<p>Para ver um exemplo com dados reais rode:</p><pre class=\"mono\">python3 ~/.claude/skills/change-review/scripts/change_review.py demo</pre></div>";
+    return;
+  }
+  var DATA = JSON.parse(RAW);
+
+  var I18N = {
+    "pt-BR": {
+      review: "Revisão de mudanças", waiting: "Aguardando sua revisão", changed: "alterou",
+      files_word: function (n) { return n === 1 ? "1 arquivo" : n + " arquivos"; },
+      in_branch: "em", base: "base", turn_base: "início do turno", overview: "Visão geral", files: "Arquivos alterados",
+      prev: "Anterior", next: "Próximo", of: "de", file: "Arquivo", viewed: "Visto",
+      viewed_count: function (a, b) { return a + " de " + b + " arquivos vistos"; },
+      filter: "Filtrar arquivos…", summary_head: "explicou as mudanças", file_head: "comentou neste arquivo",
+      line_comment: "comentou na linha", loose: "Comentários em linhas fora do trecho do diff",
+      g_why: "Por quê", g_what: "O quê", g_where: "Onde",
+      q: { why: "Por que fiz esta mudança?", importance: "Por que é importante?", what: "O que mudou?",
+           impacts: "Quais são os impactos?", where_touches: "Onde toca?", where_breaks: "Onde pode quebrar?",
+           where_look: "Onde você deve olhar?" },
+      not_answered: "Sem resposta específica para este arquivo — veja a visão geral.",
+      risk: { low: "Risco baixo", medium: "Risco médio", high: "Risco alto" },
+      risk_short: { low: "baixo", medium: "médio", high: "alto" },
+      risk_title: "Risco por arquivo", status: { A: "Adicionado", M: "Modificado", D: "Removido", R: "Renomeado", C: "Copiado", T: "Tipo alterado" },
+      th_file: "Arquivo", th_status: "Status", th_changes: "Mudanças", th_risk: "Risco",
+      binary: "Arquivo binário — diff não exibido.", empty_diff: "Sem mudanças de conteúdo (apenas modo/permissão ou arquivo vazio).",
+      big_diff: function (n) { return "Diff grande (" + n + " linhas) oculto para manter a página leve."; }, load: "Carregar diff",
+      truncated: "Diff truncado (arquivo muito grande).", wrap: "Quebrar linhas", nowrap: "Sem quebra",
+      collapse: "Recolher", expand: "Expandir", copy: "Copiar caminho", copied: "Copiado!",
+      theme: { auto: "Tema: auto", light: "Tema: claro", dark: "Tema: escuro" },
+      keys: "atalhos: ← → navegar · v marcar visto · g visão geral", generated: "gerado em",
+      files_panel: "Arquivos desta mudança",
+      author_self: "Autoria própria", author_independent: "Segunda opinião independente",
+      author_self_title: "Explicado pela mesma sessão que fez a mudança (pode ter viés de autoria)",
+      author_independent_title: "Escrito por Claude em sessão limpa, somente leitura, sem ver as explicações do autor",
+      so_title: function (r) { return "Segunda opinião recomendada — risco máximo " + r; },
+      so_body: "Esta revisão foi escrita pela mesma sessão que fez a mudança, então pode repetir as premissas do autor. Como o risco é médio ou alto, peça uma revisão independente (Claude em sessão limpa, somente leitura, sem ver estas respostas) rodando no terminal:",
+      so_copy: "Copiar comando",
+      ind_title: "Revisão independente", ind_body: "Escrita por Claude em sessão limpa e somente leitura, sem acesso às explicações da sessão que fez a mudança.",
+      ind_of: function (id) { return " Segunda opinião da revisão " + id + "."; }
+    },
+    "en": {
+      review: "Change review", waiting: "Waiting for your review", changed: "changed",
+      files_word: function (n) { return n === 1 ? "1 file" : n + " files"; },
+      in_branch: "on", base: "base", turn_base: "start of turn", overview: "Overview", files: "Files changed",
+      prev: "Previous", next: "Next", of: "of", file: "File", viewed: "Viewed",
+      viewed_count: function (a, b) { return a + " of " + b + " files viewed"; },
+      filter: "Filter files…", summary_head: "explained the changes", file_head: "commented on this file",
+      line_comment: "commented on line", loose: "Comments on lines outside the diff hunks",
+      g_why: "Why", g_what: "What", g_where: "Where",
+      q: { why: "Why did I make this change?", importance: "Why does it matter?", what: "What changed?",
+           impacts: "What are the impacts?", where_touches: "Where does it touch?", where_breaks: "Where can it break?",
+           where_look: "Where should you look?" },
+      not_answered: "No file-specific answer — see the overview.",
+      risk: { low: "Low risk", medium: "Medium risk", high: "High risk" },
+      risk_short: { low: "low", medium: "medium", high: "high" },
+      risk_title: "Risk per file", status: { A: "Added", M: "Modified", D: "Deleted", R: "Renamed", C: "Copied", T: "Type changed" },
+      th_file: "File", th_status: "Status", th_changes: "Changes", th_risk: "Risk",
+      binary: "Binary file — diff not shown.", empty_diff: "No content changes (mode/permission only or empty file).",
+      big_diff: function (n) { return "Large diff (" + n + " lines) hidden to keep the page light."; }, load: "Load diff",
+      truncated: "Diff truncated (file too large).", wrap: "Wrap lines", nowrap: "No wrap",
+      collapse: "Collapse", expand: "Expand", copy: "Copy path", copied: "Copied!",
+      theme: { auto: "Theme: auto", light: "Theme: light", dark: "Theme: dark" },
+      keys: "shortcuts: ← → navigate · v mark viewed · g overview", generated: "generated at",
+      files_panel: "Files in this change",
+      author_self: "Self-authored", author_independent: "Independent second opinion",
+      author_self_title: "Explained by the same session that made the change (may carry author bias)",
+      author_independent_title: "Written by Claude in a clean, read-only session that never saw the author's explanations",
+      so_title: function (r) { return "Second opinion recommended — max risk " + r; },
+      so_body: "This review was written by the same session that made the change, so it may repeat the author's assumptions. Since the risk is medium or high, ask for an independent review (Claude in a clean, read-only session that does not see these answers) by running this in a terminal:",
+      so_copy: "Copy command",
+      ind_title: "Independent review", ind_body: "Written by Claude in a clean, read-only session with no access to the explanations of the session that made the change.",
+      ind_of: function (id) { return " Second opinion on review " + id + "."; }
+    }
+  };
+  var T = I18N[DATA.lang] || I18N["pt-BR"];
+  document.documentElement.lang = DATA.lang === "en" ? "en" : "pt-BR";
+  document.title = (DATA.title || T.review) + " · " + DATA.repo_name;
+
+  var FILES = DATA.files || [];
+  var N = FILES.length;
+  var BIG_DIFF = 1500;
+  var KEY = "change-review:" + DATA.repo + ":" + DATA.id;
+
+  // ---------- storage (best effort) ----------
+  function sget(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function sset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+  var viewed = {};
+  (sget(KEY + ":viewed", []) || []).forEach(function (p) { viewed[p] = true; });
+  var wrapLines = sget("change-review:wrap", true);
+  var loadedBig = {};
+  var collapsed = {};
+
+  // ---------- helpers ----------
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function el(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleString(DATA.lang === "en" ? "en-US" : "pt-BR", { dateStyle: "short", timeStyle: "short" });
+  }
+  function blocks(a, d) {
+    var total = a + d, na = 0, nd = 0;
+    if (total > 0) { na = Math.round(5 * a / total); nd = Math.min(5 - na, Math.round(5 * d / total)); if (a && !na) na = 1; if (d && !nd && na < 5) nd = 1; }
+    var h = "";
+    for (var i = 0; i < 5; i++) h += "<i class=\"" + (i < na ? "a" : (i < na + nd ? "d" : "")) + "\"></i>";
+    return "<span class=\"blocks\" aria-hidden=\"true\">" + h + "</span>";
+  }
+  function stats(f) {
+    if (f.binary) return "<span class=\"mono\">bin</span>";
+    return "<span class=\"add\">+" + f.additions + "</span> <span class=\"del\">−" + f.deletions + "</span>";
+  }
+  function stBadge(s) { return "<span class=\"st st-" + esc(s) + "\" title=\"" + esc(T.status[s] || s) + "\">" + esc(s) + "</span>"; }
+  function authorBadge() {
+    var m = DATA.author_mode === "independent" ? "independent" : "self";
+    return "<span class=\"badge author-" + m + "\" title=\"" + esc(T["author_" + m + "_title"]) + "\">" + esc(T["author_" + m]) + "</span>";
+  }
+  function provenanceNotice() {
+    if (DATA.author_mode === "independent")
+      return "<div class=\"so-notice info\"><h3>" + esc(T.ind_title) + "</h3><p>" + esc(T.ind_body + (DATA.second_opinion_of ? T.ind_of(DATA.second_opinion_of) : "")) + "</p></div>";
+    if (DATA.second_opinion_cmd)
+      return "<div class=\"so-notice\"><h3>⚠ " + esc(T.so_title(T.risk_short[DATA.max_risk] || DATA.max_risk)) + "</h3><p>" + esc(T.so_body) + "</p>" +
+        "<div class=\"cmd\"><pre class=\"mono\">" + esc(DATA.second_opinion_cmd) + "</pre>" +
+        "<button type=\"button\" class=\"icon-btn\" data-copy=\"" + esc(DATA.second_opinion_cmd) + "\">" + esc(T.so_copy) + "</button></div></div>";
+    return "";
+  }
+  function riskBadge(r) { return "<span class=\"badge risk-" + esc(r) + "\">" + esc(T.risk[r] || r) + "</span>"; }
+  function splitPath(p) { var i = p.lastIndexOf("/"); return i < 0 ? ["", p] : [p.slice(0, i + 1), p.slice(i + 1)]; }
+  function fileIndex(ref) {
+    var exact = -1, suffix = [];
+    FILES.forEach(function (f, i) {
+      if (f.path === ref || f.old_path === ref) exact = i;
+      else if (f.path.slice(-(ref.length + 1)) === "/" + ref) suffix.push(i);
+    });
+    return exact >= 0 ? exact : (suffix.length === 1 ? suffix[0] : -1);
+  }
+
+  // ---------- tiny, safe markdown ----------
+  function codeRef(code) {
+    var m = code.match(/^(.+?)(?::(\d+)(?:[-–]\d+)?)?$/);
+    if (m) {
+      var idx = fileIndex(m[1]);
+      if (idx >= 0) {
+        var h = "#file=" + encodeURIComponent(FILES[idx].path) + (m[2] ? "&L=" + m[2] : "");
+        return "<a class=\"ref\" href=\"" + esc(h) + "\"><code>" + esc(code) + "</code></a>";
+      }
+    }
+    return "<code>" + esc(code) + "</code>";
+  }
+  function inline(s) {
+    return String(s).split(/(`[^`]+`)/g).map(function (p) {
+      if (p.length > 1 && p[0] === "`" && p[p.length - 1] === "`") return codeRef(p.slice(1, -1));
+      return esc(p)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "<a href=\"$2\" target=\"_blank\" rel=\"noopener\">$1</a>");
+    }).join("");
+  }
+  function md(src) {
+    if (!src || !String(src).trim()) return "";
+    var lines = String(src).replace(/\r\n?/g, "\n").split("\n"), out = "", i = 0, m;
+    var isUl = function (l) { return /^\s*[-*•]\s+/.test(l); };
+    var isOl = function (l) { return /^\s*\d+[.)]\s+/.test(l); };
+    while (i < lines.length) {
+      var l = lines[i];
+      if (/^\s*```/.test(l)) {
+        var buf = []; i++;
+        while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
+        i++; out += "<pre><code>" + esc(buf.join("\n")) + "</code></pre>";
+      } else if (isUl(l) || isOl(l)) {
+        var ordered = isOl(l), tag = ordered ? "ol" : "ul", items = [];
+        while (i < lines.length && (ordered ? isOl(lines[i]) : isUl(lines[i]) ) ) {
+          var item = lines[i].replace(ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*•]\s+/, ""); i++;
+          while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !isUl(lines[i]) && !isOl(lines[i])) item += " " + lines[i++].trim();
+          items.push("<li>" + inline(item) + "</li>");
+        }
+        out += "<" + tag + ">" + items.join("") + "</" + tag + ">";
+      } else if ((m = l.match(/^#{1,6}\s+(.*)$/))) {
+        out += "<h5>" + inline(m[1]) + "</h5>"; i++;
+      } else if (!l.trim()) {
+        i++;
+      } else {
+        var para = [];
+        while (i < lines.length && lines[i].trim() && !isUl(lines[i]) && !isOl(lines[i]) && !/^\s*```/.test(lines[i]) && !/^#{1,6}\s/.test(lines[i])) para.push(inline(lines[i++]));
+        out += "<p>" + para.join("<br>") + "</p>";
+      }
+    }
+    return out;
+  }
+
+  // ---------- Q&A blocks ----------
+  var GROUPS = [
+    { key: "why", title: function () { return T.g_why; }, qs: ["why", "importance"] },
+    { key: "what", title: function () { return T.g_what; }, qs: ["what", "impacts"] },
+    { key: "where", title: function () { return T.g_where; }, qs: ["where_touches", "where_breaks", "where_look"] }
+  ];
+  var ICON = { why: "?", what: "✎", where: "⌖" };
+  function qaGroups(answers, isFile) {
+    return "<div class=\"qa-groups\">" + GROUPS.map(function (g) {
+      return "<section class=\"qa-group " + g.key + "\"><h3><span aria-hidden=\"true\">" + ICON[g.key] + "</span>" + esc(g.title()) + "</h3>" +
+        g.qs.map(function (q) {
+          var ans = answers[q];
+          var empty = !ans || !String(ans).trim();
+          var cls = "qa" + (q === "where_breaks" ? " warn" : "") + (q === "where_look" ? " look" : "") + (empty ? " empty" : "");
+          return "<div class=\"" + cls + "\"><h4>" + esc(T.q[q]) + "</h4><div class=\"md\">" +
+            (empty ? (isFile ? "<p>" + esc(T.not_answered) + "</p>" : "<p>—</p>") : md(ans)) + "</div></div>";
+        }).join("") + "</section>";
+    }).join("") + "</div>";
+  }
+  function claudeComment(head, label, body) {
+    return "<div class=\"comment\"><div class=\"avatar\" aria-hidden=\"true\">C</div><div class=\"box\">" +
+      "<div class=\"box-head\"><b>Claude</b> " + head + (label ? "<span class=\"label\">" + label + "</span>" : "") + "</div>" +
+      "<div class=\"box-body\">" + body + "</div></div></div>";
+  }
+  function inlineComment(c, fileIdx) {
+    var side = c.side === "old" ? "−" : "+";
+    return "<div class=\"inline-comment\"><div class=\"avatar sm\" aria-hidden=\"true\">C</div><div style=\"min-width:0;flex:1\">" +
+      "<div class=\"who\"><b>Claude</b> " + esc(T.line_comment) + " <a href=\"#file=" + esc(encodeURIComponent(FILES[fileIdx].path)) + "&L=" + c.line + "\">" + side + c.line + "</a></div>" +
+      "<div class=\"md\">" + md(c.body) + "</div></div></div>";
+  }
+
+  // ---------- diff ----------
+  function parsePatch(patch) {
+    var lines = String(patch || "").split("\n");
+    if (lines.length && lines[lines.length - 1] === "") lines.pop();
+    var rows = [], meta = [], inHunk = false, o = 0, n = 0, m;
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if ((m = l.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$/))) {
+        o = +m[1]; n = +m[2]; inHunk = true; rows.push({ t: "hunk", text: l }); continue;
+      }
+      if (!inHunk) { meta.push(l); continue; }
+      var c = l.charAt(0), body = l.slice(1);
+      if (c === "+") rows.push({ t: "add", n: n++, text: body });
+      else if (c === "-") rows.push({ t: "del", o: o++, text: body });
+      else if (c === "\\") rows.push({ t: "meta", text: l });
+      else if (c === " " || l === "") rows.push({ t: "ctx", o: o++, n: n++, text: body });
+      else { inHunk = false; meta.push(l); }
+    }
+    return { rows: rows, meta: meta };
+  }
+  function renderDiff(f, fi) {
+    if (f.binary) return { html: "<div class=\"notice\">" + esc(T.binary) + "</div>", loose: f.comments || [] };
+    var parsed = parsePatch(f.patch);
+    if (!parsed.rows.length) return { html: "<div class=\"notice\">" + esc(T.empty_diff) + "</div>", loose: f.comments || [] };
+    var nLines = parsed.rows.length;
+    if (nLines > BIG_DIFF && !loadedBig[f.path]) {
+      return { html: "<div class=\"notice\">" + esc(T.big_diff(nLines)) + "<br><button type=\"button\" class=\"nav-btn\" data-load-big=\"" + fi + "\">" + esc(T.load) + "</button></div>", loose: [] };
+    }
+    var byKey = {};
+    (f.comments || []).forEach(function (c, ci) { var k = (c.side === "old" ? "o" : "n") + c.line; (byKey[k] = byKey[k] || []).push(ci); });
+    var used = {};
+    var html = parsed.rows.map(function (r) {
+      if (r.t === "hunk") return "<tr class=\"hunk\"><td class=\"ln\"></td><td class=\"ln\"></td><td class=\"code\">" + esc(r.text) + "</td></tr>";
+      if (r.t === "meta") return "<tr class=\"meta-line\"><td class=\"ln\"></td><td class=\"ln\"></td><td class=\"code\">" + esc(r.text) + "</td></tr>";
+      var keys = [];
+      if (r.n != null) keys.push("n" + r.n);
+      if (r.o != null) keys.push("o" + r.o);
+      var cs = [];
+      keys.forEach(function (k) { (byKey[k] || []).forEach(function (ci) { if (!used[ci]) { used[ci] = true; cs.push(ci); } }); });
+      var sign = r.t === "add" ? "+" : (r.t === "del" ? "-" : " ");
+      var id = r.n != null ? "L" + fi + "-n" + r.n : "L" + fi + "-o" + r.o;
+      var tr = "<tr id=\"" + id + "\" class=\"" + r.t + (cs.length ? " has-comment" : "") + "\"" + (r.o != null ? " data-o=\"" + r.o + "\"" : "") + ">" +
+        "<td class=\"ln\" data-line=\"" + (r.n != null ? r.n : "") + "\">" + (r.o != null ? r.o : "") + "</td>" +
+        "<td class=\"ln\" data-line=\"" + (r.n != null ? r.n : "") + "\">" + (r.n != null ? r.n : "") + "</td>" +
+        "<td class=\"code\"><span class=\"sign\">" + sign + "</span>" + esc(r.text) + "</td></tr>";
+      cs.forEach(function (ci) { tr += "<tr class=\"comment-row\"><td colspan=\"3\">" + inlineComment(f.comments[ci], fi) + "</td></tr>"; });
+      return tr;
+    }).join("");
+    var loose = (f.comments || []).filter(function (c, ci) { return !used[ci]; });
+    var top = f.truncated ? "<div class=\"notice\">" + esc(T.truncated) + "</div>" : "";
+    return { html: top + "<div class=\"diff-wrap\"><table class=\"diff" + (wrapLines ? "" : " nowrap") + "\"><tbody>" + html + "</tbody></table></div>", loose: loose };
+  }
+
+  // ---------- state & navigation ----------
+  var cur = 0, prevIdx = 0, target = null;
+  function setViewed(path, on) {
+    if (on) viewed[path] = true; else delete viewed[path];
+    sset(KEY + ":viewed", Object.keys(viewed));
+  }
+  function viewedCount() { return FILES.filter(function (f) { return viewed[f.path]; }).length; }
+  function hashFor(i) { return i === 0 ? "#overview" : "#file=" + encodeURIComponent(FILES[i - 1].path); }
+  function go(i, line) {
+    i = Math.max(0, Math.min(N, i));
+    target = line || null;
+    var h = hashFor(i) + (line ? "&L=" + line : "");
+    if (location.hash !== h) { history.replaceState(null, "", h); }
+    show(i);
+  }
+  function fromHash() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, ""));
+    var m = h.match(/^file=(.+?)(?:&L=(\d+))?$/);
+    if (m) {
+      var idx = fileIndex(m[1]);
+      if (idx >= 0) { target = m[2] ? +m[2] : null; return idx + 1; }
+    }
+    return 0;
+  }
+
+  // ---------- render: chrome ----------
+  function renderHeader() {
+    document.getElementById("crumbs").innerHTML =
+      "<span>" + esc(T.review) + "</span><span>/</span><b>" + esc(DATA.repo_name) + "</b><span class=\"branch\">" + esc(DATA.branch) + "</span>";
+    document.getElementById("title").innerHTML = esc(DATA.title || T.review) + (DATA.mode === "turn" ? " <span class=\"num\">#" + esc(String(DATA.id).split("-").pop()) + "</span>" : "");
+    var baseLabel = DATA.base_label === "turn" ? T.turn_base : DATA.base_label;
+    document.getElementById("status-row").innerHTML =
+      "<span class=\"state\">● " + esc(T.waiting) + "</span>" +
+      "<span><b>Claude</b> " + esc(T.changed) + " <b>" + esc(T.files_word(N)) + "</b> " + esc(T.in_branch) + " <code>" + esc(DATA.branch) + "</code></span>" +
+      "<span>· " + esc(T.base) + " <code>" + esc(baseLabel) + "</code></span>" + authorBadge() +
+      "<span>· " + esc(T.generated) + " " + esc(fmtDate(DATA.rendered_at || DATA.created_at)) + "</span>";
+    var tot = DATA.totals || { additions: 0, deletions: 0 };
+    document.getElementById("tabs").innerHTML =
+      "<button type=\"button\" class=\"tab\" data-go=\"0\">" + esc(T.overview) + "</button>" +
+      "<button type=\"button\" class=\"tab\" data-go=\"1\">" + esc(T.files) + " <span class=\"counter\">" + N + "</span></button>" +
+      "<span class=\"spacer\"></span><span class=\"diffstat-wrap\"><span class=\"add\">+" + tot.additions + "</span> <span class=\"del\">−" + tot.deletions + "</span>" + blocks(tot.additions, tot.deletions) + "</span>";
+  }
+  function renderSidebar() {
+    var sb = document.getElementById("sidebar");
+    var vc = viewedCount();
+    var groups = {}, order = [];
+    FILES.forEach(function (f, i) { var d = splitPath(f.path)[0] || "./"; if (!groups[d]) { groups[d] = []; order.push(d); } groups[d].push(i); });
+    var filterVal = (sb.querySelector(".filter") || {}).value || "";
+    sb.innerHTML =
+      "<div class=\"progress-box\"><div class=\"lbl\"><span>" + esc(T.viewed_count(vc, N)) + "</span><span>" + (N ? Math.round(100 * vc / N) : 0) + "%</span></div>" +
+      "<div class=\"bar\"><span style=\"width:" + (N ? 100 * vc / N : 0) + "%\"></span></div></div>" +
+      "<input class=\"filter\" type=\"search\" placeholder=\"" + esc(T.filter) + "\" aria-label=\"" + esc(T.filter) + "\">" +
+      "<nav class=\"tree\">" +
+      "<button type=\"button\" class=\"tree-item" + (cur === 0 ? " active" : "") + "\" data-go=\"0\"><span aria-hidden=\"true\">☰</span><span class=\"name\">" + esc(T.overview) + "</span></button>" +
+      order.map(function (d) {
+        return "<div class=\"tree-group\" data-dir=\"" + esc(d) + "\"><div class=\"tree-dir\">" + esc(d) + "</div>" + groups[d].map(function (i) {
+          var f = FILES[i];
+          return "<button type=\"button\" class=\"tree-item" + (cur === i + 1 ? " active" : "") + (viewed[f.path] ? " viewed" : "") + "\" data-go=\"" + (i + 1) + "\" data-path=\"" + esc(f.path) + "\" title=\"" + esc(f.path) + "\">" +
+            stBadge(f.status) + "<span class=\"name\">" + esc(splitPath(f.path)[1]) + "</span><span class=\"dot " + esc(f.risk) + "\" title=\"" + esc(T.risk[f.risk] || "") + "\"></span><span class=\"ok\" aria-label=\"" + esc(T.viewed) + "\">✓</span></button>";
+        }).join("") + "</div>";
+      }).join("") + "</nav>";
+    var input = sb.querySelector(".filter");
+    input.value = filterVal;
+    input.addEventListener("input", applyFilter);
+    applyFilter();
+  }
+  function applyFilter() {
+    var sb = document.getElementById("sidebar");
+    var q = (sb.querySelector(".filter").value || "").toLowerCase();
+    sb.querySelectorAll(".tree-group").forEach(function (g) {
+      var any = false;
+      g.querySelectorAll(".tree-item").forEach(function (b) {
+        var on = !q || b.getAttribute("data-path").toLowerCase().indexOf(q) >= 0;
+        b.style.display = on ? "" : "none"; any = any || on;
+      });
+      g.style.display = any ? "" : "none";
+    });
+  }
+  function carouselBar(bottom) {
+    var label = cur === 0 ? "<b>" + esc(T.overview) + "</b>" : esc(T.file) + " <b>" + cur + "</b> " + esc(T.of) + " " + N + " — <span class=\"mono\">" + esc(FILES[cur - 1].path) + "</span>";
+    var dots = "<div class=\"dots\">" + "<button type=\"button\" data-go=\"0\" class=\"" + (cur === 0 ? "active" : "") + "\" title=\"" + esc(T.overview) + "\" aria-label=\"" + esc(T.overview) + "\"></button>" +
+      FILES.map(function (f, i) { return "<button type=\"button\" data-go=\"" + (i + 1) + "\" class=\"" + (cur === i + 1 ? "active " : "") + (viewed[f.path] ? "viewed" : "") + "\" title=\"" + esc(f.path) + "\" aria-label=\"" + esc(f.path) + "\"></button>"; }).join("") + "</div>";
+    var jump = "<select class=\"jump\" aria-label=\"" + esc(T.files) + "\"><option value=\"0\">" + esc(T.overview) + "</option>" +
+      FILES.map(function (f, i) { return "<option value=\"" + (i + 1) + "\"" + (cur === i + 1 ? " selected" : "") + ">" + (viewed[f.path] ? "✓ " : "") + esc(f.path) + "</option>"; }).join("") + "</select>";
+    return "<div class=\"carousel-bar" + (bottom ? " bottom" : "") + "\">" +
+      "<button type=\"button\" class=\"nav-btn\" data-go=\"" + (cur - 1) + "\"" + (cur === 0 ? " disabled" : "") + ">← " + esc(T.prev) + "</button>" +
+      (bottom ? dots : "<div class=\"pos\">" + label + "</div>" + jump) +
+      "<button type=\"button\" class=\"nav-btn\" data-go=\"" + (cur + 1) + "\"" + (cur === N ? " disabled" : "") + ">" + esc(T.next) + " →</button></div>";
+  }
+
+  // ---------- render: slides ----------
+  function overviewSlide() {
+    var counts = { high: 0, medium: 0, low: 0 };
+    FILES.forEach(function (f) { counts[f.risk] = (counts[f.risk] || 0) + 1; });
+    var riskCards = "<div class=\"risk-cards\">" + ["high", "medium", "low"].map(function (r) {
+      return "<div class=\"risk-card " + r + "\"><div class=\"n\">" + counts[r] + "</div><div class=\"t\">" + esc(T.risk[r]) + "</div></div>";
+    }).join("") + "</div>";
+    var table = "<table class=\"files-table\"><thead><tr><th>" + esc(T.th_file) + "</th><th class=\"hide-sm\">" + esc(T.th_status) + "</th><th class=\"num-cell\">" + esc(T.th_changes) + "</th><th>" + esc(T.th_risk) + "</th><th class=\"hide-sm\">" + esc(T.viewed) + "</th></tr></thead><tbody>" +
+      FILES.map(function (f, i) {
+        var p = f.old_path ? esc(f.old_path) + " → " + esc(f.path) : esc(f.path);
+        return "<tr class=\"click\" data-go=\"" + (i + 1) + "\"><td class=\"path mono\">" + p + "</td><td class=\"hide-sm\">" + stBadge(f.status) + " " + esc(T.status[f.status] || f.status) + "</td>" +
+          "<td class=\"num-cell\">" + stats(f) + blocks(f.additions, f.deletions) + "</td><td>" + riskBadge(f.risk) + "</td><td class=\"hide-sm\">" + (viewed[f.path] ? "<span class=\"add\">✓</span>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    return provenanceNotice() + "<div class=\"timeline\">" +
+      claudeComment(esc(T.summary_head), esc(T.files_word(N)), qaGroups(DATA.summary || {}, false)) +
+      claudeComment(esc(T.risk_title), "", riskCards) +
+      claudeComment(esc(T.files_panel), "", table) +
+      "</div>";
+  }
+  function fileSlide(fi) {
+    var f = FILES[fi];
+    var parts = splitPath(f.path);
+    var path = (f.old_path ? "<span class=\"dir\">" + esc(f.old_path) + " → </span>" : "") + "<span class=\"dir\">" + esc(parts[0]) + "</span><b>" + esc(parts[1]) + "</b>";
+    var isOn = !!viewed[f.path];
+    var diff = renderDiff(f, fi);
+    var loose = diff.loose.length ? "<div class=\"loose-comments\"><h5>" + esc(T.loose) + "</h5>" + diff.loose.map(function (c) { return inlineComment(c, fi); }).join("") + "</div>" : "";
+    var isCollapsed = !!collapsed[f.path];
+    return "<div class=\"toolbar\"><button type=\"button\" class=\"icon-btn\" data-wrap>" + esc(wrapLines ? T.nowrap : T.wrap) + "</button></div>" +
+      "<div class=\"file\">" +
+      "<div class=\"file-head\">" +
+      "<button type=\"button\" class=\"chev" + (isCollapsed ? " closed" : "") + "\" data-collapse=\"" + fi + "\" aria-label=\"" + esc(isCollapsed ? T.expand : T.collapse) + "\">▾</button>" +
+      stBadge(f.status) + "<span class=\"fpath\">" + path + "</span>" +
+      "<span>" + stats(f) + blocks(f.additions, f.deletions) + "</span>" + riskBadge(f.risk) +
+      "<button type=\"button\" class=\"icon-btn\" data-copy=\"" + esc(f.path) + "\">" + esc(T.copy) + "</button>" +
+      "<label class=\"viewed-toggle" + (isOn ? " on" : "") + "\"><input type=\"checkbox\" data-viewed=\"" + esc(f.path) + "\"" + (isOn ? " checked" : "") + "> " + esc(T.viewed) + "</label>" +
+      "</div>" +
+      (isCollapsed ? "" :
+        "<div class=\"file-review\">" + claudeComment(esc(T.file_head), riskBadge(f.risk), qaGroups(f.review || {}, true) + loose) + "</div>" + diff.html) +
+      "</div>" +
+      "<div class=\"kbd-hint\">" + esc(T.keys).replace(/←|→|\bv\b|\bg\b/g, function (k) { return "<kbd>" + k + "</kbd>"; }) + "</div>";
+  }
+  function show(i) {
+    prevIdx = cur; cur = i;
+    var main = document.getElementById("main");
+    main.innerHTML = carouselBar(false) +
+      "<div class=\"slide" + (cur < prevIdx ? " back" : "") + "\">" + (cur === 0 ? overviewSlide() : fileSlide(cur - 1)) + "</div>" +
+      carouselBar(true);
+    document.querySelectorAll(".tab").forEach(function (t) {
+      var g = +t.getAttribute("data-go"); t.classList.toggle("active", g === 0 ? cur === 0 : cur > 0);
+    });
+    renderSidebar();
+    var active = document.querySelector(".tree-item.active");
+    if (active && active.scrollIntoView) active.scrollIntoView({ block: "nearest" });
+    if (target && cur > 0) {
+      var row = document.getElementById("L" + (cur - 1) + "-n" + target) || document.querySelector("#main tr[data-o=\"" + target + "\"]");
+      if (row) { row.classList.add("target"); row.scrollIntoView({ block: "center" }); }
+      target = null;
+    } else if (prevIdx !== cur) {
+      window.scrollTo({ top: Math.min(window.scrollY, document.querySelector(".layout").offsetTop - 8) });
+    }
+  }
+
+  // ---------- events ----------
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-go],[data-copy],[data-collapse],[data-load-big],[data-wrap],td.ln");
+    if (!t) return;
+    if (t.hasAttribute("data-go")) { e.preventDefault(); go(+t.getAttribute("data-go")); return; }
+    if (t.hasAttribute("data-copy")) {
+      var txt = t.getAttribute("data-copy");
+      var done = function () { var o = t.textContent; t.textContent = T.copied; setTimeout(function () { t.textContent = o; }, 1200); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () {}); return;
+    }
+    if (t.hasAttribute("data-collapse")) { var p = FILES[+t.getAttribute("data-collapse")].path; collapsed[p] = !collapsed[p]; show(cur); return; }
+    if (t.hasAttribute("data-load-big")) { loadedBig[FILES[+t.getAttribute("data-load-big")].path] = true; show(cur); return; }
+    if (t.hasAttribute("data-wrap")) { wrapLines = !wrapLines; sset("change-review:wrap", wrapLines); show(cur); return; }
+    if (t.matches("td.ln") && cur > 0) {
+      var line = t.getAttribute("data-line");
+      if (line) { history.replaceState(null, "", hashFor(cur) + "&L=" + line); document.querySelectorAll("tr.target").forEach(function (r) { r.classList.remove("target"); }); t.parentNode.classList.add("target"); }
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute("data-viewed")) {
+      var p = t.getAttribute("data-viewed");
+      setViewed(p, t.checked);
+      if (t.checked) collapsed[p] = false;
+      show(cur);
+    } else if (t.classList && t.classList.contains("jump")) {
+      go(+t.value);
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key === "ArrowRight" || e.key === "j" || e.key === "l") { go(cur + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" || e.key === "k" || e.key === "h") { go(cur - 1); e.preventDefault(); }
+    else if (e.key === "g") { go(0); }
+    else if (e.key === "v" && cur > 0) { var p = FILES[cur - 1].path; setViewed(p, !viewed[p]); show(cur); }
+  });
+  window.addEventListener("hashchange", function () { var i = fromHash(); var line = target; show(i); if (line) target = null; });
+
+  // ---------- theme ----------
+  var themes = ["auto", "light", "dark"];
+  var theme = sget("change-review:theme", "auto");
+  function applyTheme() {
+    if (theme === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("theme-btn").textContent = T.theme[theme] || T.theme.auto;
+  }
+  document.getElementById("theme-btn").addEventListener("click", function () {
+    theme = themes[(themes.indexOf(theme) + 1) % themes.length]; sset("change-review:theme", theme); applyTheme();
+  });
+
+  // ---------- boot ----------
+  applyTheme();
+  renderHeader();
+  show(fromHash());
+})();
+</script>
+</body>
+</html>
