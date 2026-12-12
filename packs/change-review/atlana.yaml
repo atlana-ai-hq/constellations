@@ -1,0 +1,13 @@
+apiVersion: atlana/v1
+kind: Pack
+name: change-review
+version: 0.1.0
+description: "Claude Code skill and hooks that end each turn with a GitHub-PR-style HTML review of every change the agent made: why, what, impacts, where it can break and where to look."
+visibility: public
+authors: [atlana-ai-hq]
+
+modules:
+  skills: [change-review]
+
+targets:
+  include: [claude]

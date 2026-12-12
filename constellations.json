@@ -11,6 +11,19 @@
         "starter"
       ],
       "author": "atlana-ai-hq"
+    },
+    {
+      "name": "change-review",
+      "kind": "pack",
+      "source": "./packs/change-review",
+      "description": "Claude Code skill and hooks that end each turn with a GitHub-PR-style HTML review of what the agent changed: why, impacts, where it can break and where to look.",
+      "tags": [
+        "claude-code",
+        "review",
+        "hooks",
+        "skill"
+      ],
+      "author": "atlana-ai-hq"
     }
   ]
 }
