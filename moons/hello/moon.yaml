@@ -1,6 +1,7 @@
 apiVersion: moons/v1
 name: hello
 provider: claude
+role: worker
 context:
   max_tokens: 60000
 goals:

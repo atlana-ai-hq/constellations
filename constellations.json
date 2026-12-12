@@ -10,7 +10,8 @@
         "example",
         "starter"
       ],
-      "author": "atlana-ai-hq"
+      "author": "atlana-ai-hq",
+      "role": "worker"
     },
     {
       "name": "change-review",
