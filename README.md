@@ -1,9 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/atlana-ai-hq/.github/main/brand/primary-dark.svg">
-    <img src="https://raw.githubusercontent.com/atlana-ai-hq/.github/main/brand/primary-light.svg" alt="Atlana" width="96">
-  </picture>
-</p>
+<p align="center"><img src="docs/assets/readme-logo.png" alt="Constellations" width="96" height="96"></p>
 
 # Constellations
 
