@@ -53,6 +53,19 @@
       "author": "atlana-ai-hq"
     },
     {
+      "name": "web-hardening",
+      "kind": "pack",
+      "source": "./packs/web-hardening",
+      "description": "Six skills that check a web app against the main ways data is stolen: an open database, leaked secrets, unsafe queries, a weak API and unprotected backups. Defensive only.",
+      "tags": [
+        "security",
+        "review",
+        "web",
+        "skill"
+      ],
+      "author": "atlana-ai-hq"
+    },
+    {
       "name": "basalto-memory",
       "kind": "pack",
       "source": "github:atlana-ai-hq/atlana-basalto//pack/basalto-memory@5b650ea20de9f4f3df71bb809bb66ac3aa18ad55",

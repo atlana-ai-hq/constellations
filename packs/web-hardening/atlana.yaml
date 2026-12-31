@@ -1,0 +1,11 @@
+apiVersion: atlana/v1
+kind: Pack
+name: web-hardening
+version: 0.1.0
+description: "Six skills that check a web app against the main ways data is stolen: an open database, leaked secrets, unsafe queries, a weak API and unprotected backups. Defensive only."
+license: MIT
+visibility: public
+authors: [atlana-ai-hq]
+
+modules:
+  skills: [secure-webapp-audit, secure-db-network, secure-secrets, secure-app-queries, secure-api-hardening, secure-data-at-rest]

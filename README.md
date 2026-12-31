@@ -19,6 +19,7 @@ moons add team-reviewer                   # install a moon in your project
 | [`team-reviewer`](moons/team-reviewer) | Reviews changes against your team's decisions, read-only | Moons, Basalto |
 | [`change-review`](packs/change-review) | A review page of what your agent changed | Claude Code |
 | [`plan-pipeline`](packs/plan-pipeline) | From an idea to a PRD, a plan and small tasks | Claude Code. Its preview pages load a diagram library from the internet |
+| [`web-hardening`](packs/web-hardening) | Checks a web app against the main ways data is stolen | Nothing |
 | [`basalto-memory`](https://github.com/atlana-ai-hq/atlana-basalto/tree/v0.4.0/pack/basalto-memory) | Remembers sessions and decisions, on your computer | Basalto |
 | [`authoring`](https://github.com/atlana-ai-hq/atlana-station/tree/v0.1.29/packs/authoring) | Creates moons, skills and packs | Station |
 | [`moons-setup`](https://github.com/atlana-ai-hq/atlana-moons/tree/46ccf2347df7cc88c9ce47b4b098da32ca740b36/packs/moons-setup) | Sets up a team of moons for your project | Moons |

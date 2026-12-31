@@ -23,9 +23,16 @@
   "plan-pipeline": {
     "license": "MIT",
     "owner": "atlana-ai-hq",
-    "origin": "From the owner's own skills",
+    "origin": "Written by the owner with AI agents, drawing on ideas from public skills. No copied text found in 23 public collections",
     "tried": "Not tried by hand yet. Checked: format, and the files it would install",
     "example": "I want to build a gym logger. Help me write the PRD."
+  },
+  "web-hardening": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "Written by the owner with AI agents, drawing on ideas from public skills. No copied text found in 23 public collections",
+    "tried": "Not tried by hand yet. Checked: format, and the files it would install",
+    "example": "Is my web app safe against database data theft?"
   },
   "basalto-memory": {
     "license": "MIT",
