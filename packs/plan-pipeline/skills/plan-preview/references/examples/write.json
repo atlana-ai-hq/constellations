@@ -1,0 +1,13 @@
+{
+  "project": "Lift Log",
+  "location": "sibling",
+  "root": "../lift-log-plan",
+  "notes": "Pointer file `.atlana/plan` will be written in the repo.",
+  "files": [
+    {"path": "plan.yml", "status": "new"}, {"path": "README.md", "status": "new"},
+    {"path": "prd.md", "status": "new", "source": "PRD v1"}, {"path": "story-map.md", "status": "new", "source": "Story map v1"},
+    {"path": "tech-spec/README.md", "status": "new"}, {"path": "tech-spec/security.md", "status": "new"},
+    {"path": "stories/US-1/README.md", "status": "new"}, {"path": "stories/US-1/streams/1/milestones/1/1.1.md", "status": "new"},
+    {"path": "stories/US-1/streams/2/milestones/1/2.1.md", "status": "update"}
+  ]
+}

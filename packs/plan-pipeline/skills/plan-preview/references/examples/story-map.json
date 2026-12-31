@@ -1,0 +1,33 @@
+{
+  "project": "Lift Log",
+  "persona": "Ana",
+  "activities": [
+    {"id": "A1", "title": "Sign up"}, {"id": "A2", "title": "Start session"},
+    {"id": "A3", "title": "Log sets"}, {"id": "A4", "title": "Review progress"}
+  ],
+  "stories": [
+    {"id": "US-1", "title": "Sign up with email magic link", "activity": "A1", "release": "MVP", "rank": 1, "feature": "F1",
+     "as_a": "lifter", "i_want": "to sign up with just my email", "so_that": "I can start logging right away",
+     "acceptance": ["Given a new email, when I submit, then I receive a link within 1 min", "Given an expired link, when I open it, then I see 'link expired' and can resend"],
+     "depends_on": []},
+    {"id": "US-2", "title": "Start a session from a list of exercises", "activity": "A2", "release": "MVP", "rank": 1, "feature": "F1",
+     "as_a": "lifter", "i_want": "to pick today's exercises", "so_that": "logging is one tap per set",
+     "acceptance": ["Given I am signed in, when I tap Start, then a session opens with my recent exercises"], "depends_on": [{"id": "US-1", "type": "BLOCKED BY"}]},
+    {"id": "US-3", "title": "Log weight × reps with last value prefilled", "activity": "A3", "release": "MVP", "rank": 1, "feature": "F2",
+     "as_a": "lifter", "i_want": "last session's numbers prefilled", "so_that": "I log a set in one tap",
+     "acceptance": ["Given a previous session, when I add a set, then weight and reps are prefilled", "Given no signal, when I log, then the set is queued and synced later"],
+     "depends_on": [{"id": "US-2", "type": "BLOCKED BY"}], "notes": "Offline queue is an **assumption** from the PRD."},
+    {"id": "US-4", "title": "Weekly chart per exercise", "activity": "A4", "release": "MVP", "rank": 1, "feature": "F3",
+     "as_a": "lifter", "i_want": "a weekly chart", "so_that": "I see progress", "acceptance": ["Given 2+ weeks of data, when I open an exercise, then I see a weekly max chart", "Given <2 weeks, then I see an empty state"], "depends_on": [{"id": "US-3", "type": "BLOCKED BY"}]},
+    {"id": "US-5", "title": "Rest timer between sets", "activity": "A3", "release": "Next", "rank": 2},
+    {"id": "US-6", "title": "Sign in with Apple/Google", "activity": "A1", "release": "Next", "rank": 2},
+    {"id": "US-7", "title": "Share a PR to Instagram", "activity": "A4", "release": "Later", "rank": 3}
+  ],
+  "releases": [
+    {"release": "MVP", "stories": ["US-1", "US-2", "US-3", "US-4"], "goal": "Ana logs and reviews a full session"},
+    {"release": "Next", "stories": ["US-5", "US-6"], "goal": "Faster, smoother sessions"},
+    {"release": "Later", "stories": ["US-7"], "goal": "Parked"}
+  ],
+  "order": [{"id": "US-1", "note": "everything needs an account"}, {"id": "US-2", "note": "BLOCKED BY US-1"}, {"id": "US-3", "note": "BLOCKED BY US-2"}, {"id": "US-4", "note": "needs data from US-3"}],
+  "non_goals_respected": "yes — sharing (US-7) parked under Later"
+}
