@@ -1,0 +1,14 @@
+apiVersion: atlana/v1
+kind: Pack
+name: plan-pipeline
+version: 0.1.0
+description: "Claude Code skills that take an idea to a PRD, a story map, a tech spec and a plan of small tasks, then build it one story at a time, asking for your approval at each step."
+license: MIT
+visibility: public
+authors: [atlana-ai-hq]
+
+modules:
+  skills: [generate-prd, story-map, tech-spec, idea-planner, write-development-plan, start-plan, start-story, start-stream, start-milestone, start-branch, plan-preview]
+
+targets:
+  include: [claude]

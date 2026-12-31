@@ -1,0 +1,58 @@
+{
+  "hello": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "Written for this catalogue",
+    "tried": "Not tried by hand yet. Checked: format, and the files it would install",
+    "example": "Hello! What can you do?"
+  },
+  "change-review": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "Written by the owner, kept here",
+    "tried": "Claude Code",
+    "example": "Change some code; the turn ends with a link to the review page"
+  },
+  "team-reviewer": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "Written for this catalogue, from the reviewer in the Atlana guide",
+    "tried": "Not tried by hand yet. Checked: format, and the files it would install",
+    "example": "Review price.js against our team's decisions."
+  },
+  "plan-pipeline": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "Written by the owner with AI agents, drawing on ideas from public skills. No copied text found in 23 public collections",
+    "tried": "Not tried by hand yet. Checked: format, and the files it would install",
+    "example": "I want to build a gym logger. Help me write the PRD."
+  },
+  "web-hardening": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "Written by the owner with AI agents, drawing on ideas from public skills. No copied text found in 23 public collections",
+    "tried": "Not tried by hand yet. Checked: format, and the files it would install",
+    "example": "Is my web app safe against database data theft?"
+  },
+  "basalto-memory": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "atlana-basalto v0.4.0",
+    "tried": "Claude Code and Codex",
+    "example": "Record a decision, then ask a new session what the team decided"
+  },
+  "authoring": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "atlana-station v0.1.29",
+    "tried": "Not tried by hand yet. Checked: format, and the files it would install",
+    "example": "Create a pack with a skill that writes our release notes."
+  },
+  "moons-setup": {
+    "license": "MIT",
+    "owner": "atlana-ai-hq",
+    "origin": "atlana-moons, pack version 0.1.1",
+    "tried": "Not tried by hand yet. Checked: format, and the files it would install",
+    "example": "The plan is ready. Let's build it with moons."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "project": "Lift Log",
+  "title": "Lift Log",
+  "summary": "A gym logger fast enough to use between sets.",
+  "problem": "Lifters who train 3–5×/week lose track of weights and reps. Today they use phone notes or paper, which takes ~1 minute per set and makes progress impossible to see. Existing apps are bloated with social features (assumption).",
+  "personas": [
+    {"name": "Ana", "primary": true, "who": "Intermediate lifter, trains alone 4×/week", "pain": "Forgets last week's weights", "goal": "\"Know what to lift today in 2 seconds\"", "abandons_if": "Logging a set takes more than 10 seconds"},
+    {"name": "Coach Rui", "who": "Personal trainer with 10 clients", "pain": "Clients send screenshots", "goal": "See client progress in one place (assumption)"}
+  ],
+  "features": [
+    {"id": "F1", "title": "Log a set in under 10 seconds", "persona": "Ana", "why": "Core job — without it the product is pointless"},
+    {"id": "F2", "title": "See last session's numbers for each exercise", "persona": "Ana", "why": "The reason to log at all"},
+    {"id": "F3", "title": "Weekly progress chart per exercise", "persona": "Ana", "why": "Motivation and success signal"}
+  ],
+  "success_signal": "Ana logs 3 sessions in her first week without falling back to notes.",
+  "non_goals": [
+    {"item": "Social feed / sharing", "why": "Not the job; maybe later"},
+    {"item": "Coach dashboard", "why": "Second persona — later release"},
+    {"item": "Workout program generator", "why": "Different product"}
+  ],
+  "open_questions": ["Offline support needed in gyms with no signal? Assumed yes (assumption)."]
+}

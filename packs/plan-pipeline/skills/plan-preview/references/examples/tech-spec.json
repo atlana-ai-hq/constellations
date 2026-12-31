@@ -1,0 +1,19 @@
+{
+  "project": "Lift Log",
+  "scope": "MVP (US-1 … US-4)",
+  "sections": [
+    {"key": "boundaries", "title": "Boundaries", "status": "agreed", "summary": "Mobile-first PWA + one API; email via Postmark", "serves": ["US-1","US-2","US-3","US-4"],
+     "content": "## Inside\n- PWA client, Phoenix API, Postgres\n\n## Outside\n- Postmark (email)\n\n## Technical non-goals\n- Native apps"},
+    {"key": "system-design", "title": "System design", "status": "agreed", "summary": "Phoenix + LiveView PWA, offline queue in IndexedDB", "serves": ["US-3"],
+     "content": "```mermaid\nflowchart LR\n  PWA -->|HTTPS| API[Phoenix API]\n  API --> DB[(Postgres)]\n  API --> PM[Postmark]\n```\n\n| Component | Responsibility |\n| --- | --- |\n| PWA | UI + offline queue |\n| API | auth, sessions, sets |"},
+    {"key": "data-model", "title": "Data model", "status": "draft", "summary": "users, sessions, sets", "serves": ["US-1","US-3"],
+     "content": "| Table | Columns |\n| --- | --- |\n| users | id uuid PK, email citext unique |\n| sets | id, session_id FK, exercise, weight_kg numeric(5,2), reps int |",
+     "open_questions": ["Store weight in kg only? Assumed yes (assumption)"]},
+    {"key": "api-contracts", "title": "API contracts", "status": "draft", "summary": "REST v1", "serves": ["US-2","US-3"], "content": "### `POST /v1/sets`\n- 201 `{id, weight_kg, reps}`\n- 422 `invalid_set`"},
+    {"key": "errors-edge-cases", "title": "Errors & edge cases", "status": "draft", "summary": "Offline queue conflicts", "serves": ["US-3"], "content": "- Duplicate sync → idempotency key"},
+    {"key": "security", "title": "Security & permissions", "status": "draft", "summary": "Magic link, owner-only data", "serves": ["US-1"],
+     "content": "| Permission | owner | anonymous |\n| --- | --- | --- |\n| set:create | ✅ | ❌ |\n| set:read | ✅ | ❌ |\n\n**Default:** deny."},
+    {"key": "ci-cd", "title": "CI/CD", "status": "N/A — no deploy target yet", "summary": "Later"}
+  ],
+  "decisions": [{"id": "D1", "decision": "PWA instead of native", "why": "One codebase, offline via service worker", "rejected": "React Native"}]
+}

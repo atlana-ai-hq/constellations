@@ -4,22 +4,38 @@
 
 The shared catalogue of moons and Atlana packs for [atlana-moons](https://github.com/atlana-ai-hq/atlana-moons).
 
-- Find entries: `moons search <words>`
-- Install one: `moons add <name>` (packs: `moons add <name> --to <moon>`)
-- Add yours: run `moons publish <moon> --source github:owner/repo//path@ref`, add the printed entry to `constellations.json`, and open a pull request.
-- Check the file: `moons constellations check`
+## Use it
 
-Entries are untrusted. `moons add` shows the source and commit and asks before it installs anything, and every script asks for approval before its first run.
+```sh
+station constellations search review       # find an entry
+station install change-review --dry-run   # see the source, the commit and every file
+station install change-review             # install a pack
+moons add team-reviewer                   # install a moon in your project
+```
 
-## How entries are checked
+| Entry | What it does | Needs |
+| --- | --- | --- |
+| [`hello`](moons/hello) | A first moon to try | Moons |
+| [`team-reviewer`](moons/team-reviewer) | Reviews changes against your team's decisions, read-only | Moons, Basalto |
+| [`change-review`](packs/change-review) | A review page of what your agent changed | Claude Code |
+| [`plan-pipeline`](packs/plan-pipeline) | From an idea to a PRD, a plan and small tasks | Claude Code. Its preview pages load a diagram library from the internet |
+| [`web-hardening`](packs/web-hardening) | Checks a web app against the main ways data is stolen | Nothing |
+| [`basalto-memory`](https://github.com/atlana-ai-hq/atlana-basalto/tree/v0.4.0/pack/basalto-memory) | Remembers sessions and decisions, on your computer | Basalto |
+| [`authoring`](https://github.com/atlana-ai-hq/atlana-station/tree/v0.1.29/packs/authoring) | Creates moons, skills and packs | Station |
+| [`moons-setup`](https://github.com/atlana-ai-hq/atlana-moons/tree/46ccf2347df7cc88c9ce47b4b098da32ca740b36/packs/moons-setup) | Sets up a team of moons for your project | Moons |
 
-Every pull request runs `station constellations check` (`.github/workflows/check.yml`, station pinned at v0.1.29):
+[`provenance.json`](provenance.json) has each entry's licence, owner, origin, an example, and the agents it was really tried with.
 
-- `constellations.json` has the right format: known fields only, unique names, `github:` or in-repo `./` sources.
-- Each entry is validated: packs with the pack checks (`station validate`), moons with the moon checks (the moons/v1 schema, provider rules, and the skills, scripts and pack MCP servers it names).
+**Treat every entry as untrusted.** The install plan shows what will be written before anything changes, and a moon's script asks for approval before its first run.
 
-Moons and packs can live in this repo (`moons/<name>/`, `packs/<name>/`, with `"source": "./moons/<name>"`) or anywhere on GitHub. `moons publish <moon> --into <checkout>` adds a moon for you.
+## Share yours
 
-`main` only changes through pull requests that pass this check. Run it yourself with `station constellations check`.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). To report something unsafe, read [SECURITY.md](SECURITY.md).
+
+`main` only changes through pull requests that pass [the checks](.github/workflows/check.yml): the catalogue's rules, every entry's format, and the tests of the packs kept here.
 
 To start a catalogue for your team, use [constellations-template](https://github.com/atlana-ai-hq/constellations-template).
+
+## Licence
+
+[MIT](LICENSE) for this repo. An entry kept elsewhere has its own licence.

@@ -1,0 +1,29 @@
+{
+  "project": "Lift Log",
+  "goal": "Ship the MVP walking skeleton: sign up → log → review.",
+  "stories": [
+    {"id": "US-1", "title": "Sign up with email magic link", "release": "MVP", "branch": "story/us-1-magic-link", "depends_on": [],
+     "as_a": "lifter", "i_want": "to sign up with just my email", "so_that": "I can start logging",
+     "merge_gate": ["Given a new email, when I submit, then I receive a link within 1 min", "Given an expired link, when I open it, then I see 'link expired'"],
+     "spec": ["[security](tech-spec/security.md)", "[data-model](tech-spec/data-model.md)"],
+     "streams": [
+       {"id": "1", "name": "API", "branch": "stream/us-1-s1-auth-api", "purpose": "Magic-link endpoints", "parallel_with": "Stream 2 — fully parallel (contract agreed)",
+        "milestones": [{"id": "1.1", "name": "Token issue & verify", "goal": "curl can sign in", "issues": [
+          {"id": "1.1.1", "title": "Users table and token issuing", "spec": ["[data-model § users](tech-spec/data-model.md)"], "tests": "required",
+           "tasks": [
+             {"id": "1.1.1.1", "title": "Create users migration", "acceptance": ["`mix ecto.migrate` creates users with unique email"]},
+             {"id": "1.1.1.2", "title": "Write tests for token issuing", "acceptance": ["Covers expired token", "`mix test` passes"]}
+           ], "dependencies": ["Task 1.1.1.2 → NEXT after Task 1.1.1.1"]}]}]},
+       {"id": "2", "name": "UI", "branch": "stream/us-1-s2-auth-ui", "purpose": "Sign-up screens",
+        "milestones": [{"id": "2.1", "name": "Sign-up screen", "goal": "User can request a link", "issues": [
+          {"id": "2.1.1", "title": "Email form", "spec": ["[api-contracts](tech-spec/api-contracts.md)"], "tasks": [
+             {"id": "2.1.1.1", "title": "Implement email form", "acceptance": ["Shows validation error for bad email"]}]}]}]}
+     ],
+     "dependency_summary": ["Streams 1 and 2 can start together: yes — contract agreed", "Story closes when both streams merged and merge gate passes"]},
+    {"id": "US-2", "title": "Start a session", "release": "MVP", "branch": "story/us-2-start-session", "depends_on": [{"id": "US-1", "type": "BLOCKED BY"}],
+     "merge_gate": ["Given I am signed in, when I tap Start, then a session opens"],
+     "streams": [{"id": "1", "name": "Full stack", "branch": "stream/us-2-s1-session", "milestones": [{"id": "1.1", "name": "Session start", "issues": [
+       {"id": "1.1.1", "title": "Docs: session flow", "tests": "not applicable — docs only", "tasks": [{"id": "1.1.1.1", "title": "Write flow doc", "acceptance": ["Doc reviewed"]}]}]}]}]}
+  ],
+  "cross_story": ["Story order: US-1 → US-2 (BLOCKED BY US-1)"]
+}

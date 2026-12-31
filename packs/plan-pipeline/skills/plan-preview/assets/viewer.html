@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan preview</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --sunk:#efeee9; --fg:#1c1c1a; --mut:#6a6963; --line:#e1dfd8;
+  --accent:#3b5bdb; --accent-soft:#e6ebff;
+  --ok:#1f7a4d; --ok-soft:#e1f3e9; --warn:#a35d00; --warn-soft:#fbefd9; --bad:#b42318; --bad-soft:#fde7e5;
+  --mvp:#3b5bdb; --next:#7a5af8; --later:#8a8a84;
+  --shadow:0 1px 2px rgba(20,20,10,.06),0 2px 8px rgba(20,20,10,.04);
+  --r:10px; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#131312; --panel:#1c1c1a; --sunk:#232321; --fg:#ecebe5; --mut:#9b9a93; --line:#2e2d2a;
+  --accent:#8ea2ff; --accent-soft:#232b4a; --ok:#5cc38f; --ok-soft:#173326; --warn:#e3a54a; --warn-soft:#3a2c13;
+  --bad:#f97066; --bad-soft:#3d1a17; --mvp:#8ea2ff; --next:#b39dff; --later:#8a8a84; --shadow:none;
+}}
+:root[data-theme="dark"]{
+  --bg:#131312; --panel:#1c1c1a; --sunk:#232321; --fg:#ecebe5; --mut:#9b9a93; --line:#2e2d2a;
+  --accent:#8ea2ff; --accent-soft:#232b4a; --ok:#5cc38f; --ok-soft:#173326; --warn:#e3a54a; --warn-soft:#3a2c13;
+  --bad:#f97066; --bad-soft:#3d1a17; --mvp:#8ea2ff; --next:#b39dff; --later:#8a8a84; --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--sunk);padding:1px 5px;border-radius:5px}
+pre{background:var(--sunk);padding:12px 14px;border-radius:8px;overflow:auto;font:13px/1.5 var(--mono)}
+pre code{background:none;padding:0}
+h1,h2,h3,h4{line-height:1.25;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+
+/* top */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+.topbar .proj{font-weight:700;font-size:16px}
+.topbar .sep{color:var(--mut)}
+.topbar .grow{flex:1}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--mut);white-space:nowrap}
+.badge.approved{background:var(--ok-soft);color:var(--ok)}
+.badge.draft{background:var(--warn-soft);color:var(--warn)}
+.badge.stale{background:var(--bad-soft);color:var(--bad)}
+.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px;font-size:13px}
+.stepper{display:flex;gap:4px;padding:0 0 12px;overflow-x:auto}
+.step{flex:1;min-width:130px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--mut);border:1px solid transparent;font-size:13px}
+.step .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--sunk);flex:none}
+.step.approved .n{background:var(--ok);color:#fff}
+.step.draft .n{background:var(--warn);color:#fff}
+.step.stale .n{background:var(--bad);color:#fff}
+.step.cur{border-color:var(--line);background:var(--panel);color:var(--fg);box-shadow:var(--shadow)}
+.step.missing{pointer-events:none;opacity:.55}
+.step small{display:block;font-size:11px;color:var(--mut)}
+
+/* layout */
+main{padding:24px 0 140px}
+.pagehead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.pagehead h1{font-size:28px;letter-spacing:-.01em}
+.pagehead p{margin:4px 0 0;color:var(--mut)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+section.block{margin:28px 0}
+section.block>h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.lead{font-size:18px;line-height:1.6}
+.mut{color:var(--mut)}
+.chip{display:inline-block;font:600 11.5px/1 var(--mono);padding:4px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.gray{background:var(--sunk);color:var(--mut)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.assume{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:0 4px;font-size:.85em;font-weight:600}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tscroll{overflow-x:auto}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:14px}
+dl.kv dt{color:var(--mut);font-weight:600}
+dl.kv dd{margin:0}
+ul.clean{margin:0;padding-left:18px}
+ul.clean li{margin:4px 0}
+.note-btn{border:none;background:none;opacity:.35;font-size:14px;padding:2px 4px;border-radius:5px;flex:none}
+.note-btn:hover,.has-note .note-btn{opacity:1;background:var(--sunk)}
+.rowhead{display:flex;align-items:flex-start;gap:8px}
+.rowhead>.grow{flex:1;min-width:0}
+
+/* checks */
+.checks{border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:12px 16px;margin-bottom:20px}
+.checks.ok{border-color:var(--ok);background:var(--ok-soft)}
+.checks summary{cursor:pointer;font-weight:600}
+.checks ul{margin:8px 0 0}
+
+/* PRD */
+.persona h3{font-size:17px;display:flex;gap:8px;align-items:center}
+.feature{display:flex;gap:14px;align-items:flex-start}
+.feature .fid{font:700 20px/1 var(--mono);color:var(--accent);min-width:42px}
+.feature h3{font-size:16px;font-weight:600}
+.nongoal{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.nongoal:last-child{border:none}
+.nongoal .x{color:var(--bad);font-weight:700}
+.signal{border-left:3px solid var(--ok);background:var(--ok-soft);border-radius:8px;padding:12px 16px}
+
+/* story map */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px}
+.fbtn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.board{overflow-x:auto;padding-bottom:8px}
+.board-grid{display:grid;gap:10px;min-width:min-content}
+.activity{background:var(--fg);color:var(--bg);border-radius:8px;padding:10px 12px;font-weight:700;font-size:14px;position:relative}
+.activity small{display:block;font:600 11px var(--mono);opacity:.6}
+.activity::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:400}
+.activity:last-child::after,.activity.last::after{content:none}
+.lane{grid-column:1/-1;display:flex;align-items:center;gap:10px;font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.12em;margin-top:6px}
+.lane::after{content:"";flex:1;border-top:2px dashed currentColor;opacity:.5}
+.lane.mvp{color:var(--mvp)}.lane.next{color:var(--next)}.lane.later{color:var(--later)}
+.col{display:flex;flex-direction:column;gap:8px}
+.story{text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mvp);border-radius:8px;padding:9px 11px;font-size:13.5px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+.story.next{border-left-color:var(--next)}.story.later{border-left-color:var(--later);opacity:.85}
+.story:hover{transform:translateY(-1px)}
+.story .sid{font:700 11.5px var(--mono);color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.story.hl{outline:2px solid var(--accent);outline-offset:1px}
+.story.dep{outline:2px dashed var(--warn);outline-offset:1px}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:40;display:none}
+.drawer.open{display:block}
+.drawer .scrim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.drawer .sheet{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--panel);border-left:1px solid var(--line);padding:22px;overflow:auto}
+.drawer h2{font-size:21px;margin:6px 0 12px}
+
+/* tech spec */
+.spec{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start}
+.specnav{position:sticky;top:130px;display:flex;flex-direction:column;gap:2px}
+.specnav button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:none;background:none;padding:8px 10px;border-radius:7px;font-size:14px}
+.specnav button[aria-current="true"]{background:var(--panel);box-shadow:var(--shadow);font-weight:600}
+.md h1{font-size:22px;margin:4px 0 12px}.md h2{font-size:18px;margin:22px 0 8px}.md h3{font-size:15px;margin:18px 0 6px}
+.md p{margin:8px 0}.md ul,.md ol{margin:8px 0;padding-left:22px}.md li{margin:3px 0}
+.md table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.md th{background:var(--sunk)}
+.md blockquote{margin:10px 0;padding:4px 14px;border-left:3px solid var(--line);color:var(--mut)}
+.mermaid{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+
+/* plan */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.streams{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.stream{background:var(--sunk);border-radius:var(--r);padding:12px}
+.stream>h3{font-size:15px;margin-bottom:2px}
+.branch{font:12px var(--mono);color:var(--mut);word-break:break-all}
+.ms{background:var(--panel);border:1px solid var(--line);border-radius:9px;margin-top:10px;padding:10px 12px}
+.ms h4{font-size:14px}
+details.issue{border-top:1px solid var(--line);padding:8px 0 4px;margin-top:8px}
+details.issue>summary{cursor:pointer;font-size:14px;font-weight:600;list-style:none;display:flex;gap:8px;align-items:baseline}
+details.issue>summary::before{content:"▸";color:var(--mut);transition:transform .15s}
+details.issue[open]>summary::before{transform:rotate(90deg)}
+.task{display:flex;gap:8px;padding:6px 0 6px 18px;font-size:13.5px}
+.task input{margin-top:4px}
+.task ul{margin:3px 0 0;padding-left:16px;color:var(--mut);font-size:13px}
+.gate li{margin:4px 0}
+.depflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* write */
+.tree{font:13.5px/1.9 var(--mono)}
+.tree .dir{color:var(--mut)}
+.tree .row{display:flex;gap:10px;align-items:center;white-space:nowrap}
+
+/* feedback dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+.dock .wrap{padding-top:10px;padding-bottom:10px}
+.dockbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dockbar .grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.notes{display:none;margin-top:10px;max-height:38vh;overflow:auto}
+.dock.expanded .notes{display:block}
+.note{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.note textarea,#general{flex:1;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:var(--bg);color:var(--fg);resize:vertical;min-height:38px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw}
+.toast.show{opacity:1}
+
+@media (max-width:820px){
+  .spec{grid-template-columns:1fr}
+  .specnav{position:static;flex-direction:row;overflow-x:auto}
+  .specnav button{white-space:nowrap}
+  .pagehead h1{font-size:23px}
+  .g2,.g3,.streams{grid-template-columns:1fr}
+}
+@media print{header.top,.dock,.note-btn{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="topbar">
+    <span class="proj" id="proj"></span><span class="sep">/</span><span id="steplabel"></span>
+    <span class="badge" id="state"></span><span class="badge" id="ver"></span>
+    <span class="grow"></span>
+    <button class="iconbtn" id="theme" title="Toggle theme">◐</button>
+    <button class="iconbtn" onclick="print()" title="Print / PDF">⎙</button>
+  </div>
+  <nav class="stepper" id="stepper"></nav>
+</div></header>
+
+<main><div class="wrap" id="app"></div></main>
+
+<div class="drawer" id="drawer"><div class="scrim" data-close></div><div class="sheet" id="sheet"></div></div>
+
+<div class="dock" id="dock"><div class="wrap">
+  <div class="dockbar">
+    <button class="btn" id="toggleNotes">💬 Notes <span id="ncount" class="chip gray">0</span></button>
+    <span class="mut" style="font-size:13px">Click 💬 on any item to leave a note. Then copy the message and paste it in your AI Agent.</span>
+    <span class="grow"></span>
+    <button class="btn warn" id="reqChanges">Request changes</button>
+    <span class="mut" id="approveHint" style="font-size:12.5px;display:none"></span>
+    <button class="btn primary" id="approve">Approve &amp; continue</button>
+  </div>
+  <div class="notes" id="notes">
+    <div class="note"><span class="chip gray">general</span><textarea id="general" placeholder="General feedback for this step…"></textarea></div>
+    <div id="notelist"></div>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const P = /*__PAYLOAD__*/null;
+const D = P.data;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arr = v => Array.isArray(v) ? v : (v == null || v === "" ? [] : [v]);
+
+/* ---------- storage (best effort) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const NKEY = `pp:${P.project}:${P.step}:v${P.version}`;
+
+/* ---------- theme ---------- */
+(() => {
+  const t = store.get("pp:theme", null);
+  if (t) document.documentElement.dataset.theme = t;
+  $("#theme").onclick = () => {
+    const dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next; store.set("pp:theme", next);
+    if (window.mermaid) renderMermaid(true);
+  };
+})();
+
+/* ---------- inline markdown + mini block markdown ---------- */
+function inline(s) {
+  let h = esc(s);
+  const codes = [];
+  h = h.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  h = h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => /^(https?:|#|\.{0,2}\/|[\w-]+\.md)/.test(u) ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t)
+       .replace(/\((assumption)\)/gi, '<span class="assume">assumption</span>')
+       .replace(/\b(BLOCKED BY|RELATED TO|NEXT after|NEXT)\b/g, '<span class="chip warn">$1</span>');
+  return h.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+function md(src) {
+  const lines = String(src ?? "").replace(/\r/g, "").split("\n");
+  let out = "", i = 0;
+  const isTable = (a, b) => /^\s*\|.*\|\s*$/.test(a || "") && /^\s*\|?\s*:?-{2,}/.test(b || "");
+  const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  while (i < lines.length) {
+    const l = lines[i];
+    let m;
+    if (/^\s*```/.test(l)) {
+      const lang = l.trim().slice(3).trim(); const buf = []; i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      out += lang === "mermaid" ? `<div class="mermaid" data-src="${esc(buf.join("\n"))}">${esc(buf.join("\n"))}</div>`
+                                : `<pre><code>${esc(buf.join("\n"))}</code></pre>`;
+      continue;
+    }
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { const n = Math.min(m[1].length + 1, 4); out += `<h${n}>${inline(m[2])}</h${n}>`; i++; continue; }
+    if (isTable(l, lines[i + 1])) {
+      const head = cells(l); i += 2; let body = "";
+      while (i < lines.length && /^\s*\|/.test(lines[i])) body += "<tr>" + cells(lines[i++]).map(c => `<td>${inline(c)}</td>`).join("") + "</tr>";
+      out += `<table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const ordered = /^\s*\d+\./.test(l); let items = "";
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+        const ind = lines[i].match(/^\s*/)[0].length;
+        const txt = lines[i].replace(/^\s*([-*]|\d+\.)\s+/, "").replace(/^\[( |x)\]\s*/i, (_, x) => x.trim() ? "☑ " : "☐ ");
+        items += `<li style="margin-left:${ind * 8}px">${inline(txt)}</li>`; i++;
+      }
+      out += ordered ? `<ol>${items}</ol>` : `<ul>${items}</ul>`; continue;
+    }
+    if (/^\s*>/.test(l)) { const buf = []; while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, "")); out += `<blockquote>${md(buf.join("\n"))}</blockquote>`; continue; }
+    if (!l.trim()) { i++; continue; }
+    const buf = [];
+    while (i < lines.length && lines[i].trim() && !/^\s*(```|#{1,4}\s|[-*]\s|\d+\.\s|>|\|)/.test(lines[i])) buf.push(lines[i++]);
+    if (!buf.length) buf.push(lines[i++]);
+    out += `<p>${inline(buf.join(" "))}</p>`;
+  }
+  return out;
+}
+let mermaidLoading = null;
+function renderMermaid(force) {
+  const nodes = [...document.querySelectorAll(".mermaid")];
+  if (!nodes.length) return;
+  const run = () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    window.mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral", securityLevel: "strict" });
+    nodes.forEach(n => { n.removeAttribute("data-processed"); n.textContent = n.dataset.src; });
+    window.mermaid.run({ nodes }).catch(() => {});
+  };
+  if (window.mermaid) return run();
+  if (!mermaidLoading) {
+    mermaidLoading = document.createElement("script");
+    mermaidLoading.src = "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js";
+    mermaidLoading.integrity = "sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr";
+    mermaidLoading.crossOrigin = "anonymous";
+    mermaidLoading.onload = run; // offline: diagrams stay as source text
+    document.head.appendChild(mermaidLoading);
+  }
+}
+
+/* ---------- notes ---------- */
+let notes = store.get(NKEY, { general: "", items: {} });
+const noteBtn = (ref, label) => `<button class="note-btn" data-note="${esc(ref)}" data-label="${esc(label || ref)}" title="Add a note on ${esc(ref)}">💬</button>`;
+function paintNotes() {
+  const keys = Object.keys(notes.items);
+  $("#ncount").textContent = keys.filter(k => notes.items[k].text.trim()).length + (notes.general.trim() ? 1 : 0);
+  $("#general").value = notes.general;
+  $("#notelist").innerHTML = keys.map(k => `<div class="note"><span class="chip">${esc(k)}</span>
+    <textarea data-ref="${esc(k)}" placeholder="Note on ${esc(notes.items[k].label)}…">${esc(notes.items[k].text)}</textarea>
+    <button class="note-btn" style="opacity:.8" data-del="${esc(k)}" title="Remove">✕</button></div>`).join("");
+  document.querySelectorAll("[data-note]").forEach(b => b.closest(".rowhead,.card,.story")?.classList.toggle("has-note", !!notes.items[b.dataset.note]));
+}
+function saveNotes() { store.set(NKEY, notes); paintNotes(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-note]");
+  if (b) {
+    e.stopPropagation();
+    if (!notes.items[b.dataset.note]) notes.items[b.dataset.note] = { label: b.dataset.label, text: "" };
+    saveNotes(); $("#dock").classList.add("expanded");
+    const ta = $(`#notelist textarea[data-ref="${CSS.escape(b.dataset.note)}"]`); ta && ta.focus();
+    return;
+  }
+  const d = e.target.closest("[data-del]");
+  if (d) { delete notes.items[d.dataset.del]; saveNotes(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "general") { notes.general = e.target.value; store.set(NKEY, notes); }
+  else if (e.target.dataset.ref) { notes.items[e.target.dataset.ref].text = e.target.value; store.set(NKEY, notes); $("#ncount").textContent = Object.values(notes.items).filter(n => n.text.trim()).length + (notes.general.trim() ? 1 : 0); }
+});
+$("#toggleNotes").onclick = () => $("#dock").classList.toggle("expanded");
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+}
+const stepLabel = P.pipeline.find(s => s.key === P.step).label;
+const nextStep = P.pipeline[P.pipeline.findIndex(s => s.key === P.step) + 1];
+const TECH_SECTIONS = ["boundaries", "system-design", "data-model", "api-contracts",
+  "errors-edge-cases", "security", "ci-cd"];
+function sectionDone(st) {
+  const v = String(st || "").toLowerCase();
+  return v === "agreed" || v.startsWith("n/a");
+}
+function techSpecRemaining(data) {
+  const secs = arr(data && data.sections);
+  const byKey = Object.fromEntries(secs.map(s => [s.key, s]));
+  return TECH_SECTIONS.filter(k => {
+    const s = byKey[k];
+    return !s || !sectionDone(s.status);
+  });
+}
+const tsRemaining = P.step === "tech-spec" ? techSpecRemaining(D) : [];
+const tsIncomplete = tsRemaining.length > 0;
+function feedbackText() {
+  const lines = [];
+  if (notes.general.trim()) lines.push(notes.general.trim());
+  for (const [k, n] of Object.entries(notes.items)) if (n.text.trim()) lines.push(`- [${k}] ${n.text.trim()}`);
+  return lines.join("\n");
+}
+$("#approve").onclick = async () => {
+  const fb = feedbackText();
+  let msg;
+  if (tsIncomplete) {
+    msg = `plan-preview: CONTINUE tech-spec v${P.version} for "${P.project}". Do not run approve yet.` +
+      `\nContinue drafting remaining sections: ${tsRemaining.join(", ")}. Re-render tech-spec when ready.` +
+      (fb ? `\nSmall notes to apply while continuing:\n${fb}` : "");
+  } else {
+    msg = `plan-preview: APPROVE ${P.step} v${P.version} for "${P.project}".` +
+      (fb ? `\nSmall notes to apply while continuing:\n${fb}` : "") +
+      (nextStep ? `\nContinue to ${nextStep.label} (${nextStep.skill}).` : "\nPipeline complete.");
+  }
+  await copy(msg); toast(tsIncomplete ? "Continue message copied — paste it in your AI Agent" : "Approval message copied — paste it in your AI Agent");
+};
+$("#reqChanges").onclick = async () => {
+  const fb = feedbackText();
+  if (!fb) { $("#dock").classList.add("expanded"); $("#general").focus(); return toast("Write at least one note first"); }
+  await copy(`plan-preview: CHANGES ${P.step} v${P.version} for "${P.project}". Do not continue yet; revise and re-render:\n${fb}`);
+  toast("Change request copied — paste it in your AI Agent");
+};
+
+/* ---------- drawer ---------- */
+function openDrawer(html) { $("#sheet").innerHTML = `<button class="iconbtn" data-close style="float:right">Close ✕</button>` + html; $("#drawer").classList.add("open"); paintNotes(); }
+document.addEventListener("click", e => { if (e.target.closest("[data-close]")) $("#drawer").classList.remove("open"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#drawer").classList.remove("open"); });
+
+/* ---------- header ---------- */
+$("#proj").textContent = P.project;
+$("#steplabel").textContent = stepLabel;
+$("#state").textContent = P.state; $("#state").className = "badge " + P.state;
+$("#ver").textContent = "v" + P.version + (P.updated ? " · " + new Date(P.updated).toLocaleString() : "");
+$("#stepper").innerHTML = P.pipeline.map((s, i) => `<a class="step ${s.state} ${s.key === P.step ? "cur" : ""}" href="${s.page}">
+  <span class="n">${s.state === "approved" ? "✓" : i + 1}</span><span>${esc(s.label)}<small>${s.state === "missing" ? "not started" : s.state + " · v" + s.version}</small></span></a>`).join("");
+if (P.state === "approved") {
+  $("#approve").textContent = "Approved ✓"; $("#approve").disabled = true; $("#approve").style.opacity = .7;
+} else if (tsIncomplete) {
+  $("#approve").textContent = "Approve so far & continue";
+  const hint = $("#approveHint");
+  hint.style.display = "";
+  hint.textContent = tsRemaining.length + " section" + (tsRemaining.length > 1 ? "s" : "") + " still draft";
+}
+
+function checksBlock() {
+  const w = arr(P.warnings);
+  if (!w.length) return `<div class="checks ok"><b>✓ All pipeline checks pass</b></div>`;
+  return `<details class="checks" open><summary>⚠ ${w.length} check${w.length > 1 ? "s" : ""} to review</summary><ul>${w.map(x => `<li>${inline(x)}</li>`).join("")}</ul></details>`;
+}
+const head = (title, sub, extra = "") => `<div class="pagehead"><div style="flex:1;min-width:240px"><h1>${inline(title)}</h1>${sub ? `<p>${inline(sub)}</p>` : ""}</div>${extra}</div>${checksBlock()}`;
+const list = a => arr(a).length ? `<ul class="clean">${arr(a).map(x => `<li>${inline(x)}</li>`).join("")}</ul>` : `<p class="mut">None.</p>`;
+
+/* =============== PRD =============== */
+function renderPRD() {
+  const personas = arr(D.personas).sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
+  return head(`PRD: ${D.title || P.project}`, D.summary || "What we are building, for whom, and what we are not building.") + `
+  <section class="block"><h2>Problem statement ${noteBtn("problem", "Problem statement")}</h2>
+    <div class="card lead">${inline(D.problem)}</div></section>
+  <section class="block"><h2>Personas</h2><div class="grid g2">${personas.map((p, i) => `
+    <div class="card persona"><div class="rowhead"><h3 class="grow">${esc(p.name)} ${p.primary ? '<span class="chip">primary</span>' : ""}</h3>${noteBtn("persona:" + p.name, p.name)}</div>
+    <dl class="kv"><dt>Who</dt><dd>${inline(p.who)}</dd><dt>Pain</dt><dd>${inline(p.pain)}</dd><dt>Goal</dt><dd>${inline(p.goal)}</dd>
+    ${p.abandons_if ? `<dt>Abandons if</dt><dd>${inline(p.abandons_if)}</dd>` : ""}</dl></div>`).join("")}</div></section>
+  <section class="block"><h2>MVP features <span class="chip gray">${arr(D.features).length}</span></h2><div class="grid g2">${arr(D.features).map(f => `
+    <div class="card feature"><span class="fid">${esc(f.id)}</span><div class="grow" style="flex:1"><div class="rowhead"><h3 class="grow">${inline(f.title)}</h3>${noteBtn(f.id, f.title)}</div>
+    ${f.persona ? `<div class="mut" style="font-size:13px;margin-top:4px">For ${esc(f.persona)}</div>` : ""}
+    ${f.why ? `<p style="margin:8px 0 0;font-size:14px">${inline(f.why)}</p>` : ""}</div></div>`).join("")}</div>
+    ${D.success_signal ? `<div class="signal" style="margin-top:14px"><b>Success signal:</b> ${inline(D.success_signal)}</div>` : ""}</section>
+  <section class="block"><h2>Non-goals</h2><div class="card">${arr(D.non_goals).map((n, i) => {
+      const o = typeof n === "string" ? { item: n } : n;
+      return `<div class="nongoal rowhead"><span class="x">✕</span><div class="grow"><b>${inline(o.item)}</b>${o.why ? ` <span class="mut">— ${inline(o.why)}</span>` : ""}</div>${noteBtn("non-goal " + (i + 1), o.item)}</div>`;
+    }).join("")}</div></section>
+  <section class="block"><h2>Open questions ${noteBtn("open-questions", "Open questions")}</h2><div class="card">${list(D.open_questions)}</div></section>`;
+}
+
+/* =============== STORY MAP =============== */
+function renderStoryMap() {
+  const acts = arr(D.activities), stories = arr(D.stories);
+  const rel = s => (s.release || "").toLowerCase();
+  const byId = Object.fromEntries(stories.map(s => [s.id, s]));
+  const shown = new Set(store.get("pp:sm-filter", ["mvp", "next", "later"]));
+  const counts = r => stories.filter(s => rel(s) === r).length;
+  const lanes = ["mvp", "next", "later"].filter(r => shown.has(r));
+  const cols = `repeat(${acts.length}, minmax(190px, 1fr))`;
+  const cardHTML = s => `<button class="story ${rel(s)}" data-story="${esc(s.id)}"><div class="sid"><span>${esc(s.id)}</span><span>${esc(s.feature || "")}</span></div>${inline(s.title)}</button>`;
+  let grid = acts.map((a, i) => `<div class="activity ${i === acts.length - 1 ? "last" : ""}"><small>${esc(a.id)}</small>${inline(a.title)}</div>`).join("");
+  for (const r of lanes) {
+    grid += `<div class="lane ${r}">${r === "mvp" ? "MVP" : r[0].toUpperCase() + r.slice(1)} · ${counts(r)}</div>`;
+    grid += acts.map(a => `<div class="col">${stories.filter(s => s.activity === a.id && rel(s) === r)
+      .sort((x, y) => (x.rank ?? 99) - (y.rank ?? 99)).map(cardHTML).join("")}</div>`).join("");
+  }
+  const releases = arr(D.releases).length ? arr(D.releases) :
+    ["MVP", "Next", "Later"].map(r => ({ release: r, stories: stories.filter(s => rel(s) === r.toLowerCase()).map(s => s.id).join(", "), goal: "" }));
+  setTimeout(() => {
+    document.querySelectorAll(".fbtn").forEach(b => b.onclick = () => {
+      const k = b.dataset.f; shown.has(k) ? shown.delete(k) : shown.add(k); store.set("pp:sm-filter", [...shown]); render();
+    });
+    document.querySelectorAll("[data-story]").forEach(b => {
+      const s = byId[b.dataset.story];
+      const deps = arr(s.depends_on).map(d => typeof d === "string" ? d : d.id);
+      b.onmouseenter = () => deps.forEach(d => $(`.board [data-story="${d}"]`)?.classList.add("dep"));
+      b.onmouseleave = () => document.querySelectorAll(".story.dep").forEach(x => x.classList.remove("dep"));
+      b.onclick = () => openDrawer(storyDetail(s, acts));
+    });
+  });
+  return head(`Story map: ${D.title || P.project}`, `Primary persona: **${esc(D.persona || "—")}** · Hover a card to see what it depends on; click to open it.`) + `
+  <div class="filters">${["mvp", "next", "later"].map(r => `<button class="fbtn" data-f="${r}" aria-pressed="${shown.has(r)}">${r.toUpperCase()} · ${counts(r)}</button>`).join("")}</div>
+  <div class="card board"><div class="board-grid" style="grid-template-columns:${cols}">${grid}</div></div>
+  <section class="block"><h2>Releases</h2><div class="card tscroll"><table class="t"><tr><th>Release</th><th>Stories</th><th>Goal</th></tr>
+    ${releases.map(r => `<tr><td><b>${esc(r.release)}</b></td><td>${inline(Array.isArray(r.stories) ? r.stories.join(", ") : r.stories)}</td><td>${inline(r.goal)}</td></tr>`).join("")}</table></div></section>
+  ${arr(D.order).length ? `<section class="block"><h2>MVP story order</h2><div class="card"><ol class="clean">${arr(D.order).map(o => typeof o === "string" ? `<li>${inline(o)}</li>` : `<li><b>${esc(o.id)}</b> — ${inline(o.note || "")}</li>`).join("")}</ol></div></section>` : ""}
+  <section class="block"><h2>Coverage</h2><div class="card tscroll"><table class="t"><tr><th>PRD feature</th><th>MVP stories</th></tr>
+    ${(arr(D.coverage).length ? arr(D.coverage) : [...new Set(stories.map(s => s.feature).filter(Boolean))].map(f => ({ feature: f, stories: stories.filter(s => s.feature === f).map(s => s.id) })))
+      .map(c => `<tr><td><span class="chip">${esc(c.feature)}</span></td><td>${arr(c.stories).length ? arr(c.stories).map(x => `<span class="chip gray">${esc(x)}</span>`).join(" ") : '<span class="chip bad">not covered</span>'}</td></tr>`).join("")}</table>
+    ${D.non_goals_respected ? `<p style="margin:12px 0 0"><b>Non-goals respected:</b> ${inline(D.non_goals_respected)}</p>` : ""}</div></section>`;
+}
+function storyDetail(s, acts) {
+  const a = acts.find(x => x.id === s.activity);
+  return `<span class="chip">${esc(s.id)}</span> <span class="chip gray">${esc(s.release)}</span> ${s.feature ? `<span class="chip gray">${esc(s.feature)}</span>` : ""}
+  <div class="rowhead"><h2 class="grow">${inline(s.title)}</h2>${noteBtn(s.id, s.title)}</div>
+  <p class="mut" style="margin-top:-6px">Activity: ${esc(a ? a.id + " " + a.title : s.activity)}</p>
+  ${s.as_a ? `<div class="card" style="margin:12px 0"><b>As a</b> ${inline(s.as_a)}, <b>I want</b> ${inline(s.i_want)}, <b>so that</b> ${inline(s.so_that)}.</div>` : ""}
+  <h3 style="margin:16px 0 6px">Acceptance criteria</h3>${list(s.acceptance)}
+  <h3 style="margin:16px 0 6px">Depends on</h3>${arr(s.depends_on).length ? arr(s.depends_on).map(d => typeof d === "string" ? `<span class="chip gray">${esc(d)}</span>` : `<span class="chip warn">${esc(d.type || "BLOCKED BY")}</span> <span class="chip gray">${esc(d.id)}</span>`).join(" ") : '<p class="mut">None.</p>'}
+  ${s.notes ? `<h3 style="margin:16px 0 6px">Notes</h3><div class="md">${md(s.notes)}</div>` : ""}`;
+}
+
+/* =============== TECH SPEC =============== */
+function renderTechSpec() {
+  const secs = arr(D.sections);
+  let cur = store.get(`pp:ts:${P.project}`, secs[0]?.key);
+  if (!secs.find(s => s.key === cur)) cur = secs[0]?.key;
+  const stChip = s => { const v = (s || "").toLowerCase(); return `<span class="chip ${v === "agreed" ? "ok" : v.startsWith("n/a") ? "gray" : "warn"}">${esc(v.startsWith("n/a") ? "N/A" : v)}</span>`; };
+  const index = `<div class="card tscroll"><table class="t"><tr><th>Section</th><th>Summary</th><th>Serves</th><th>Status</th></tr>${secs.map(s =>
+    `<tr><td><a href="#" data-sec="${esc(s.key)}">${esc(s.title)}</a></td><td>${inline(s.summary || "")}</td><td>${arr(s.serves).map(x => `<span class="chip gray">${esc(x)}</span>`).join(" ")}</td><td>${stChip(s.status)}</td></tr>`).join("")}</table></div>`;
+  const decisions = arr(D.decisions).length ? `<section class="block"><h2>Decisions</h2><div class="card tscroll"><table class="t"><tr><th>ID</th><th>Decision</th><th>Why</th><th>Rejected</th><th></th></tr>${arr(D.decisions).map(d =>
+    `<tr><td><span class="chip">${esc(d.id)}</span></td><td><b>${inline(d.decision)}</b></td><td>${inline(d.why)}</td><td class="mut">${inline(d.rejected || "")}</td><td>${noteBtn(d.id, d.decision)}</td></tr>`).join("")}</table></div></section>` : "";
+  const sec = secs.find(s => s.key === cur) || {};
+  setTimeout(() => {
+    document.querySelectorAll("[data-sec]").forEach(b => b.onclick = e => { e.preventDefault(); store.set(`pp:ts:${P.project}`, b.dataset.sec); render(); $("#secbody")?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    renderMermaid();
+  });
+  return head(`Tech spec: ${D.title || P.project}`, D.scope ? `Scope: ${D.scope}` : "") + `
+  <section class="block"><h2>Index</h2>${index}</section>${decisions}
+  <section class="block" id="secbody"><h2>Sections</h2><div class="spec">
+    <nav class="specnav">${secs.map(s => `<button data-sec="${esc(s.key)}" aria-current="${s.key === cur}"><span>${esc(s.title)}</span>${stChip(s.status)}</button>`).join("")}</nav>
+    <article class="card md">
+      <div class="rowhead"><h1 class="grow" style="margin:0">${esc(sec.title || "")}</h1>${stChip(sec.status)}${noteBtn("spec:" + sec.key, sec.title)}</div>
+      ${arr(sec.serves).length ? `<p class="mut">Serves: ${arr(sec.serves).map(x => `<span class="chip gray">${esc(x)}</span>`).join(" ")}</p>` : ""}
+      ${(sec.status || "").toLowerCase().startsWith("n/a") && !sec.content ? `<p class="mut">${inline(sec.status)}</p>` : md(sec.content)}
+      ${arr(sec.open_questions).length ? `<h2>Open questions</h2>${list(sec.open_questions)}` : ""}
+    </article></div></section>`;
+}
+
+/* =============== PLAN (idea-planner) =============== */
+function renderPlan() {
+  const stories = arr(D.stories);
+  const isTest = t => /^(write|add) tests? for/i.test(t.title || "");
+  let nStreams = 0, nMs = 0, nIss = 0, nTasks = 0, nTests = 0;
+  stories.forEach(s => arr(s.streams).forEach(t => { nStreams++; arr(t.milestones).forEach(m => { nMs++; arr(m.issues).forEach(i => { nIss++; arr(i.tasks).forEach(x => { nTasks++; if (isTest(x)) nTests++; }); }); }); }));
+  let cur = store.get(`pp:plan:${P.project}`, stories[0]?.id);
+  if (!stories.find(s => s.id === cur)) cur = stories[0]?.id;
+  const s = stories.find(x => x.id === cur) || {};
+  const done = store.get(`pp:done:${P.project}`, {});
+  setTimeout(() => {
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { store.set(`pp:plan:${P.project}`, b.dataset.tab); render(); });
+    document.querySelectorAll("[data-task]").forEach(c => c.onchange = () => { done[c.dataset.task] = c.checked; store.set(`pp:done:${P.project}`, done); });
+  });
+  const deps = d => arr(d).map(x => typeof x === "string" ? x : `${x.type || "BLOCKED BY"} ${x.id}`);
+  const streamHTML = t => `<div class="stream"><div class="rowhead"><h3 class="grow">Stream ${esc(t.id)}: ${inline(t.name)}</h3>${noteBtn(`${s.id} · stream ${t.id}`, t.name)}</div>
+    <div class="branch">⎇ ${esc(t.branch || "")}</div>
+    ${t.purpose ? `<p style="margin:6px 0;font-size:14px">${inline(t.purpose)}</p>` : ""}
+    ${t.parallel_with ? `<div class="mut" style="font-size:13px">Parallel with: ${inline(t.parallel_with)}</div>` : ""}
+    ${arr(t.milestones).map(m => `<div class="ms"><div class="rowhead"><h4 class="grow"><span class="chip">${esc(m.id)}</span> ${inline(m.name)}</h4>${noteBtn(`${s.id} · ${m.id}`, m.name)}</div>
+      ${m.goal ? `<div class="mut" style="font-size:13px;margin-top:4px">🎯 ${inline(m.goal)}</div>` : ""}
+      ${arr(m.depends_on).length ? `<div style="font-size:12.5px;margin-top:4px">${deps(m.depends_on).map(inline).join(" · ")}</div>` : ""}
+      ${arr(m.issues).map(iss => {
+        const tests = String(iss.tests ?? "required"); const hasTest = arr(iss.tasks).some(isTest);
+        return `<details class="issue"><summary><span class="chip gray">${esc(iss.id)}</span><span style="flex:1">${inline(iss.title)}</span>
+          ${tests.toLowerCase().startsWith("required") ? (hasTest ? '<span class="chip ok">tests</span>' : '<span class="chip bad">no test task</span>') : '<span class="chip gray">no tests</span>'}
+          <span class="mut" style="font-size:12px">${arr(iss.tasks).length}</span>${noteBtn(`${s.id} · ${iss.id}`, iss.title)}</summary>
+          ${iss.description ? `<p style="font-size:13.5px;margin:6px 0 4px 18px">${inline(iss.description)}</p>` : ""}
+          ${arr(iss.spec).length ? `<div style="margin:4px 0 6px 18px;font-size:13px">Spec: ${arr(iss.spec).map(inline).join(", ")}</div>` : ""}
+          ${!tests.toLowerCase().startsWith("required") ? `<div class="mut" style="margin-left:18px;font-size:13px">Tests: ${inline(tests)}</div>` : ""}
+          ${arr(iss.tasks).map(x => { const key = `${s.id}·${x.id}`; return `<label class="task"><input type="checkbox" data-task="${esc(key)}" ${done[key] ? "checked" : ""}>
+            <div><span class="chip gray">${esc(x.id)}</span> ${isTest(x) ? "🧪 " : ""}${inline(x.title)}${list(x.acceptance).replace('class="clean"', "")}</div></label>`; }).join("")}
+          ${arr(iss.dependencies).length ? `<div style="margin:4px 0 0 18px;font-size:12.5px">${arr(iss.dependencies).map(inline).join("<br>")}</div>` : ""}
+        </details>`; }).join("")}</div>`).join("")}</div>`;
+  return head(D.title || P.project, `**Goal:** ${D.goal}`) + `
+  <div class="stats">${[["stories", stories.length], ["streams", nStreams], ["milestones", nMs], ["issues", nIss], ["tasks", nTasks], ["test tasks", nTests]].map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("")}</div>
+  <section class="block"><h2>Stories in scope</h2><div class="card tscroll"><table class="t"><tr><th>Story</th><th>Title</th><th>Release</th><th>Streams</th><th>Depends on</th><th>Git branch</th></tr>
+    ${stories.map(x => `<tr><td><a href="#" data-tab="${esc(x.id)}" onclick="return false"><b>${esc(x.id)}</b></a></td><td>${inline(x.title)}</td><td>${esc(x.release || "MVP")}</td><td>${arr(x.streams).length}</td><td>${deps(x.depends_on).map(inline).join(", ") || "None"}</td><td><code>${esc(x.branch || "")}</code></td></tr>`).join("")}</table></div></section>
+  <section class="block"><h2>Story breakdown</h2>
+    <div class="tabs" role="tablist">${stories.map(x => `<button role="tab" data-tab="${esc(x.id)}" aria-selected="${x.id === cur}">${esc(x.id)} · ${esc(x.title)}</button>`).join("")}</div>
+    <div class="card" style="margin-bottom:14px"><div class="rowhead"><div class="grow">
+      <h2 style="font-size:20px">${esc(s.id)}: ${inline(s.title)}</h2><div class="branch" style="margin:4px 0 10px">⎇ ${esc(s.branch || "")} → main</div>
+      ${s.as_a ? `<p style="margin:0 0 10px"><b>As a</b> ${inline(s.as_a)}, <b>I want</b> ${inline(s.i_want)}, <b>so that</b> ${inline(s.so_that)}.</p>` : ""}</div>${noteBtn(s.id || "story", s.title)}</div>
+      <div class="grid g2"><div><b>Merge gate</b><ul class="clean gate">${arr(s.merge_gate).map(g => `<li>☐ ${inline(g)}</li>`).join("")}</ul></div>
+      <div>${arr(s.spec).length ? `<b>Spec</b><div style="margin:4px 0 10px">${arr(s.spec).map(inline).join(", ")}</div>` : ""}<b>Depends on</b><div>${deps(s.depends_on).map(inline).join(", ") || "None"}</div></div></div>
+    </div>
+    <div class="streams">${arr(s.streams).map(streamHTML).join("")}</div>
+    ${arr(s.dependency_summary).length ? `<div class="card" style="margin-top:14px"><b>${esc(s.id)} dependency summary</b>${list(s.dependency_summary)}</div>` : ""}
+  </section>
+  ${arr(D.cross_story).length ? `<section class="block"><h2>Cross-story summary</h2><div class="card">${list(D.cross_story)}</div></section>` : ""}`;
+}
+
+/* =============== WRITE (write-development-plan) =============== */
+function renderWrite() {
+  const files = arr(D.files).map(f => typeof f === "string" ? { path: f } : f);
+  const tree = {};
+  files.forEach(f => { let n = tree; const parts = f.path.split("/"); parts.forEach((p, i) => { if (i === parts.length - 1) (n.__files ||= []).push({ ...f, name: p }); else n = n[p] ||= {}; }); });
+  const stc = s => `<span class="chip ${s === "new" ? "ok" : s === "update" ? "warn" : s === "delete" ? "bad" : "gray"}">${esc(s || "new")}</span>`;
+  const walk = (n, depth) => Object.keys(n).filter(k => k !== "__files").sort().map(k =>
+      `<div class="row dir" style="padding-left:${depth * 18}px">📁 ${esc(k)}/</div>` + walk(n[k], depth + 1)).join("") +
+    arr(n.__files).map(f => `<div class="row" style="padding-left:${depth * 18}px">📄 ${esc(f.name)} ${stc(f.status)} ${f.source ? `<span class="mut" style="font-family:inherit;font-size:12px">← ${esc(f.source)}</span>` : ""}${noteBtn(f.path, f.path)}</div>`).join("");
+  const by = s => files.filter(f => (f.status || "new") === s).length;
+  return head("Write plan to disk", `**Location:** ${D.location} · \`${D.root}\``) + `
+  <div class="stats">${[["files", files.length], ["new", by("new")], ["update", by("update")], ["unchanged", by("unchanged")]].map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("")}</div>
+  ${D.notes ? `<section class="block"><div class="card md">${md(D.notes)}</div></section>` : ""}
+  <section class="block"><h2>File tree</h2><div class="card tree tscroll"><div class="row dir">📁 ${esc(D.root)}</div>${walk(tree, 1)}</div></section>`;
+}
+
+/* ---------- render ---------- */
+const R = { "prd": renderPRD, "story-map": renderStoryMap, "tech-spec": renderTechSpec, "plan": renderPlan, "write": renderWrite };
+function render() {
+  try { $("#app").innerHTML = R[P.step](); }
+  catch (e) { $("#app").innerHTML = `<div class="checks"><b>Could not render this step:</b> ${esc(e.message)}</div><pre>${esc(JSON.stringify(D, null, 2))}</pre>`; }
+  paintNotes();
+}
+render();
+</script>
+</body>
+</html>

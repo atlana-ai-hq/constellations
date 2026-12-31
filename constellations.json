@@ -25,6 +25,83 @@
         "skill"
       ],
       "author": "atlana-ai-hq"
+    },
+    {
+      "name": "team-reviewer",
+      "kind": "moon",
+      "source": "./moons/team-reviewer",
+      "description": "A read-only reviewer that checks changes against the decisions your team recorded in Basalto, and points out bugs and missing tests.",
+      "tags": [
+        "review",
+        "tests",
+        "memory"
+      ],
+      "author": "atlana-ai-hq",
+      "role": "worker"
+    },
+    {
+      "name": "plan-pipeline",
+      "kind": "pack",
+      "source": "./packs/plan-pipeline",
+      "description": "Claude Code skills that take an idea to a PRD, a story map, a tech spec and a plan of small tasks, then build it story by story, with your approval at each step.",
+      "tags": [
+        "claude-code",
+        "planning",
+        "architecture",
+        "skill"
+      ],
+      "author": "atlana-ai-hq"
+    },
+    {
+      "name": "web-hardening",
+      "kind": "pack",
+      "source": "./packs/web-hardening",
+      "description": "Six skills that check a web app against the main ways data is stolen: an open database, leaked secrets, unsafe queries, a weak API and unprotected backups. Defensive only.",
+      "tags": [
+        "security",
+        "review",
+        "web",
+        "skill"
+      ],
+      "author": "atlana-ai-hq"
+    },
+    {
+      "name": "basalto-memory",
+      "kind": "pack",
+      "source": "github:atlana-ai-hq/atlana-basalto//pack/basalto-memory@5b650ea20de9f4f3df71bb809bb66ac3aa18ad55",
+      "description": "Records agent sessions and decisions in a local, redacted log, and gives them back to later sessions. Needs Basalto.",
+      "tags": [
+        "memory",
+        "decisions",
+        "hooks",
+        "mcp"
+      ],
+      "author": "atlana-ai-hq"
+    },
+    {
+      "name": "authoring",
+      "kind": "pack",
+      "source": "github:atlana-ai-hq/atlana-station//packs/authoring@6fd711e78abfdbfdf6a788c6fe120a6cf21efd86",
+      "description": "Skills for creating moons, skills and packs from your agent, with an optional copy saved on a new branch of your own packs repo.",
+      "tags": [
+        "authoring",
+        "moons",
+        "packs",
+        "skill"
+      ],
+      "author": "atlana-ai-hq"
+    },
+    {
+      "name": "moons-setup",
+      "kind": "pack",
+      "source": "github:atlana-ai-hq/atlana-moons//packs/moons-setup@46ccf2347df7cc88c9ce47b4b098da32ca740b36",
+      "description": "Lets your agent propose and set up a moons team for a project, then hands it over to you in the terminal. Needs Moons.",
+      "tags": [
+        "moons",
+        "setup",
+        "skill"
+      ],
+      "author": "atlana-ai-hq"
     }
   ]
 }

@@ -11,12 +11,24 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      # Actions are pinned to full commits, because a tag can move.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: "1.27.x"
+          cache: false
       - name: Install station
         run: go install github.com/atlana-ai-hq/atlana-station/cmd/station@v0.1.29
+      - name: Check the catalogue's rules
+        run: |
+          python3 scripts/check_entries.py
+          python3 -m unittest discover -s scripts
       - name: Check constellations.json and every entry
         run: station constellations check constellations.json
+      # Last, so that an entry's code can't affect the checks above.
+      - name: Run the tests of the packs kept here
+        run: sh scripts/test_packs.sh
