@@ -115,7 +115,8 @@ Acceptance criteria are 2–5 Given/When/Then bullets, at least one covering a f
 
 When you have a draft, follow the **plan-preview** skill: write it as `story-map` JSON
 ([schema](../plan-preview/references/schemas.md), [example](../plan-preview/references/examples/story-map.json)) and run
-`python3 ~/.claude/skills/plan-preview/scripts/plan_preview.py render story-map <file.json> --project "<Name>"`.
+`python3 "<skills>/plan-preview/scripts/plan_preview.py" render story-map <file.json> --project "<Name>"`,
+where `<skills>` is the absolute path of the folder that holds this skill's folder: the project's `.claude/skills`, or `~/.claude/skills`.
 Reply with a short summary and the `file://` link, then **stop and wait**. The board view (backbone × MVP/Next/Later lanes) is the review surface; first run `status` to confirm the PRD is approved.
 Only after the user approves, run `… approve story-map --project "<Name>"` and offer **tech-spec**.
 If they ask for changes (or paste `plan-preview: CHANGES …`), revise, re-render the same step, and wait again.

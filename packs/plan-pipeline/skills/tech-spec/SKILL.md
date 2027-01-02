@@ -76,7 +76,8 @@ The index (`tech-spec/README.md`) lists the sections with a one-line summary and
 
 When you have a draft, follow the **plan-preview** skill: write it as `tech-spec` JSON
 ([schema](../plan-preview/references/schemas.md), [example](../plan-preview/references/examples/tech-spec.json)) and run
-`python3 ~/.claude/skills/plan-preview/scripts/plan_preview.py render tech-spec <file.json> --project "<Name>"`.
+`python3 "<skills>/plan-preview/scripts/plan_preview.py" render tech-spec <file.json> --project "<Name>"`,
+where `<skills>` is the absolute path of the folder that holds this skill's folder: the project's `.claude/skills`, or `~/.claude/skills`.
 Reply with a short summary and the `file://` link, then **stop and wait**. You may render after each section or pair of sections (status `draft`) so the user can follow along; the step is approved only once all seven sections are reviewed.
 
 User replies on the preview:

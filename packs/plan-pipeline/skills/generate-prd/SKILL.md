@@ -89,7 +89,8 @@ workaround, and why now.]
 
 When you have a draft, follow the **plan-preview** skill: write it as `prd` JSON
 ([schema](../plan-preview/references/schemas.md), [example](../plan-preview/references/examples/prd.json)) and run
-`python3 ~/.claude/skills/plan-preview/scripts/plan_preview.py render prd <file.json> --project "<Name>"`.
+`python3 "<skills>/plan-preview/scripts/plan_preview.py" render prd <file.json> --project "<Name>"`,
+where `<skills>` is the absolute path of the folder that holds this skill's folder: the project's `.claude/skills`, or `~/.claude/skills`.
 Reply with a short summary and the `file://` link, then **stop and wait**. The page is where the user reviews the PRD; do not paste the full PRD into chat unless they ask.
 Only after the user approves, run `… approve prd --project "<Name>"` and offer **story-map**.
 If they ask for changes (or paste `plan-preview: CHANGES …`), revise, re-render the same step, and wait again.

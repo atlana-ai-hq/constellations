@@ -21,8 +21,11 @@ generate-prd → story-map → tech-spec → idea-planner → write-development-
      ▲ render → user reviews the page → approve ▲  (only then go to the next step)
 ```
 
+`<skills>` is the absolute path of the folder that holds this skill's folder: the project's
+`.claude/skills` when the pack was installed there, or `~/.claude/skills`. Use the script of this copy.
+
 ```bash
-PP="python3 $HOME/.claude/skills/plan-preview/scripts/plan_preview.py"
+PP="python3 <skills>/plan-preview/scripts/plan_preview.py"
 $PP render  <step> <file.json> --project "<Name>"   # validate, build page, open browser
 $PP approve <step> --project "<Name>"               # mark approved (stepper shows ✓)
 $PP reopen  <step> --project "<Name>"               # back to draft
