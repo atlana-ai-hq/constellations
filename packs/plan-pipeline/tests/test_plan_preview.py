@@ -68,6 +68,16 @@ class PlanPreview(unittest.TestCase):
         self.assertEqual(html.count("https://cdn."), 1)
         self.assertIn('mermaidLoading.integrity = "sha384-', html)
 
+    def test_skills_call_the_script_next_to_them(self):
+        # A project-only install has no copy in the home folder.
+        calls = 0
+        for skill in SKILL.parent.glob("*/SKILL.md"):
+            for line in skill.read_text().splitlines():
+                if "plan_preview.py" in line and "python3" in line:
+                    calls += 1
+                    self.assertIn("<skills>/plan-preview/scripts/plan_preview.py", line, skill)
+        self.assertEqual(calls, 6)
+
 
 if __name__ == "__main__":
     unittest.main()

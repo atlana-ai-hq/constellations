@@ -55,7 +55,8 @@ Write `plan.yml` with `version: 2` and the chosen `location`.
 
 When you have a draft, follow the **plan-preview** skill: write it as `write` JSON
 ([schema](../plan-preview/references/schemas.md), [example](../plan-preview/references/examples/write.json)) and run
-`python3 ~/.claude/skills/plan-preview/scripts/plan_preview.py render write <file.json> --project "<Name>"`.
+`python3 "<skills>/plan-preview/scripts/plan_preview.py" render write <file.json> --project "<Name>"`,
+where `<skills>` is the absolute path of the folder that holds this skill's folder: the project's `.claude/skills`, or `~/.claude/skills`.
 Reply with a short summary and the `file://` link, then **stop and wait**. Here the gate comes **before any file is written**: render the planned file tree (path + new/update/unchanged) after Step 1 resolves the folder.
 Only after the user approves, run `… approve write --project "<Name>"` and offer to write the files (then write them).
 If they ask for changes (or paste `plan-preview: CHANGES …`), revise, re-render the same step, and wait again.

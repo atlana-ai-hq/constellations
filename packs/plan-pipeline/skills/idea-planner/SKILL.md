@@ -135,7 +135,8 @@ For each story in scope, in story-map order:
 
 When you have a draft, follow the **plan-preview** skill: write it as `plan` JSON
 ([schema](../plan-preview/references/schemas.md), [example](../plan-preview/references/examples/plan.json)) and run
-`python3 ~/.claude/skills/plan-preview/scripts/plan_preview.py render plan <file.json> --project "<Name>"`.
+`python3 "<skills>/plan-preview/scripts/plan_preview.py" render plan <file.json> --project "<Name>"`,
+where `<skills>` is the absolute path of the folder that holds this skill's folder: the project's `.claude/skills`, or `~/.claude/skills`.
 Reply with a short summary and the `file://` link, then **stop and wait**. The page shows stats, a tab per story, parallel stream lanes, and a warning for every code issue without a test task. Fix those warnings or explain them.
 Only after the user approves, run `… approve plan --project "<Name>"` and offer **write-development-plan**.
 If they ask for changes (or paste `plan-preview: CHANGES …`), revise, re-render the same step, and wait again.
